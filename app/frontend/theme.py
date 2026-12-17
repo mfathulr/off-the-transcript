@@ -458,15 +458,6 @@ html, body, #app, .q-layout, .q-page-container, .q-page {
 .q-tab-panel { padding: 0 !important; }
 
 /* Semantic Responsive Pipeline & Architecture Flow Diagrams (F-02) */
-.v2-flow-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  width: 100%;
-}
 .v2-flow-step {
   display: flex;
   flex-direction: column;
