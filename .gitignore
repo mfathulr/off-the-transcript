@@ -1,0 +1,58 @@
+# Local environments, IDE, and credentials
+/.venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+
+# Agent workflows, tool caches, and workspace IDE metadata
+/.agents/
+/.agent/
+/.codex/
+/.gemini/
+/.aws/
+/.vscode/
+/.idea/
+
+# Backup Git metadata
+/.git_empty_backup/
+/.git.*/
+
+# Private documentation, audits, acceptance reviews, and historical screenshots
+/docs/frontend-v2/
+
+# Student-level datasets, OOF predictions, split lock, and frozen model binary
+/data/raw/
+/data/processed/*.csv
+/data/processed/*.npz
+/data/processed/*.joblib
+/data/processed/student_depression_split_manifest.json
+*.csv
+*.npz
+*.joblib
+
+# Executed notebooks containing sample row outputs and checkpoints
+/notebooks/*.ipynb
+**/.ipynb_checkpoints/
+
+# Experimental scratch, generated exports, logs, and browser/test outputs
+/experiments/
+/outputs/
+/reports/
+/artifacts/
+/scratch/
+/tmp/
+/playwright-report/
+/test-results/
+*.log
+*.pdf
+*.tmp
+
+# Python and tooling caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
