@@ -12,7 +12,4 @@ __pycache__
 docs
 notebooks
 tests
-data/*
-!data/processed/
-data/processed/*
-!data/processed/frozen_rf_pipeline.joblib
+data

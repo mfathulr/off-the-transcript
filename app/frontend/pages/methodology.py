@@ -100,8 +100,8 @@ VERIFIED_PROVENANCE_ARTIFACTS: list[dict[str, str]] = [
         "Role": "Pinned model metadata (cutoffs 0.20 / 0.29 / 0.35), CV benchmarks, learning curves, SHAP, fairness audits, and clustering.",
     },
     {
-        "path": "data/processed/frozen_rf_pipeline.joblib",
-        "Artifact": "data/processed/frozen_rf_pipeline.joblib",
+        "path": "models/frozen_rf_pipeline.joblib",
+        "Artifact": "models/frozen_rf_pipeline.joblib",
         "Role": "Frozen Random Forest preprocessing + estimator pipeline used for stateless simulation.",
     },
     {

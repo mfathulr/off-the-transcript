@@ -1443,9 +1443,11 @@ def save_frozen_training_artifacts(
 
     import joblib
 
+    models_dir = project_root / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
     processed_dir = project_root / "data/processed"
     processed_dir.mkdir(parents=True, exist_ok=True)
-    model_path = processed_dir / "frozen_rf_pipeline.joblib"
+    model_path = models_dir / "frozen_rf_pipeline.joblib"
     oof_path = processed_dir / "frozen_oof_predictions.npz"
     joblib.dump(fitted_pipeline, model_path)
     np.savez(
@@ -1465,8 +1467,9 @@ def load_frozen_training_artifacts(
 
     import joblib
 
+    models_dir = project_root / "models"
     processed_dir = project_root / "data/processed"
-    model_path = processed_dir / "frozen_rf_pipeline.joblib"
+    model_path = models_dir / "frozen_rf_pipeline.joblib"
     oof_path = processed_dir / "frozen_oof_predictions.npz"
     if not model_path.exists() or not oof_path.exists():
         raise FileNotFoundError(

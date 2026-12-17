@@ -8,7 +8,7 @@ WORKDIR /srv/app
 COPY requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 COPY app/backend ./backend
-COPY data/processed/frozen_rf_pipeline.joblib /srv/data/processed/frozen_rf_pipeline.joblib
+COPY models/frozen_rf_pipeline.joblib /srv/models/frozen_rf_pipeline.joblib
 RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /srv/app
 USER appuser
 

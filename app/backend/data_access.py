@@ -29,7 +29,7 @@ from backend.schemas import (
 DATA_DIR = Path(__file__).resolve().parent / "data"
 EDA_EXPORT_PATH = DATA_DIR / "eda_aggregates.json"
 OBSERVATORY_EXPORT_PATH = DATA_DIR / "model_observatory.json"
-FROZEN_MODEL_PATH = Path(__file__).resolve().parents[2] / "data/processed/frozen_rf_pipeline.joblib"
+FROZEN_MODEL_PATH = Path(__file__).resolve().parents[2] / "models/frozen_rf_pipeline.joblib"
 RISK_BAND_LOWER = 0.20
 RISK_BAND_ELEVATED = 0.35
 
