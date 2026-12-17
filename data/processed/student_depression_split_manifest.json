@@ -1,0 +1,81 @@
+{
+  "source": "data\\raw\\Student_Depression_Dataset.csv",
+  "source_sha256": "563cf3a1890312822244bd4a6f12c2d78318cb7036e063b3d0c97a358c690556",
+  "target": "Depression",
+  "train_fraction": 0.8,
+  "test_fraction": 0.2,
+  "random_state": 42,
+  "method": "deterministic stratified split with proportional largest-remainder allocation",
+  "preparation": {
+    "text": "trim surrounding whitespace",
+    "numeric": "strict coercion for ['Age', 'Current_semester', 'CGPA', 'Cost_without_study']",
+    "missing_values": "none found; no imputation applied",
+    "exact_duplicates": "none found; no rows removed",
+    "boundary_flags": "retained pending source clarification",
+    "scaling_encoding_resampling": "deferred to fold-fitted modeling pipelines"
+  },
+  "columns": [
+    "Gender",
+    "Age",
+    "Family_background",
+    "Relationship_status",
+    "Marital_status",
+    "Living_style",
+    "Current_semester",
+    "CGPA",
+    "friend_circle",
+    "Health_condition",
+    "Cost_without_study",
+    "Home_division",
+    "Depression"
+  ],
+  "dtypes": {
+    "Gender": "string",
+    "Age": "int64",
+    "Family_background": "string",
+    "Relationship_status": "string",
+    "Marital_status": "string",
+    "Living_style": "string",
+    "Current_semester": "int64",
+    "CGPA": "float64",
+    "friend_circle": "string",
+    "Health_condition": "string",
+    "Cost_without_study": "int64",
+    "Home_division": "string",
+    "Depression": "string"
+  },
+  "excluded_from_modeling": {
+    "Health_condition": "potential target leakage; provenance and timing are unresolved",
+    "Home_division": "survey-geography-specific; excluded for the portable baseline"
+  },
+  "modeling_features": [
+    "Gender",
+    "Age",
+    "Family_background",
+    "Relationship_status",
+    "Marital_status",
+    "Living_style",
+    "Current_semester",
+    "CGPA",
+    "friend_circle",
+    "Cost_without_study"
+  ],
+  "train_file": "data\\processed\\student_depression_train.csv",
+  "test_file": "data\\processed\\student_depression_test.csv",
+  "train_sha256": "d87a5ceb434cf6a23ac748201e6b69b1146349c79d944aeb9a488c1b20f6cfcc",
+  "test_sha256": "b4107f1908cad9f318a197dca74011b5af425c69ea08a561cc7a659ee9848bd3",
+  "train_rows": 3571,
+  "test_rows": 893,
+  "class_counts_full": {
+    "No": 3263,
+    "Yes": 1201
+  },
+  "class_counts_train": {
+    "No": 2610,
+    "Yes": 961
+  },
+  "class_counts_test": {
+    "No": 653,
+    "Yes": 240
+  }
+}
