@@ -21,14 +21,15 @@
 /.git.*/
 
 # Private documentation, audits, acceptance reviews, and historical screenshots
-/docs/frontend-v2/
+/docs/
 
-# Student-level datasets, OOF predictions, split lock, and frozen model binary
+# Student-level datasets, OOF predictions, split/integrity manifests, and frozen model binary
 /data/raw/
 /data/processed/*.csv
 /data/processed/*.npz
 /data/processed/*.joblib
 /data/processed/student_depression_split_manifest.json
+/data/processed/research_integrity_manifest.json
 *.csv
 *.npz
 *.joblib
