@@ -171,21 +171,29 @@ export function formatScoreDisplay(
   bandKey: BandKey,
   lowerCutoffPercent = 20.0,
   elevatedCutoffPercent = 35.0,
+  lang: 'en' | 'id' = 'en',
 ): FormattedScore {
   const exactPct = probability != null ? probability * 100 : probabilityPercent
+  const isId = lang === 'id'
 
   if (bandKey === 'lower' && Number(exactPct.toFixed(1)) >= lowerCutoffPercent) {
     if (exactPct < lowerCutoffPercent) {
       return {
         displayText: `${exactPct.toFixed(2)}%`,
         markerPercent: exactPct,
-        precisionNote: `Just below the ${lowerCutoffPercent.toFixed(1)}% Lower cutoff.`,
+        precisionNote: isId
+          ? `Tepat di bawah batas zona Rendah ${lowerCutoffPercent.toFixed(1)}%.`
+          : `Just below the ${lowerCutoffPercent.toFixed(1)}% Lower cutoff.`,
       }
     }
     return {
-      displayText: `< ${lowerCutoffPercent.toFixed(1)}% (near boundary)`,
+      displayText: isId
+        ? `< ${lowerCutoffPercent.toFixed(1)}% (dekat batas)`
+        : `< ${lowerCutoffPercent.toFixed(1)}% (near boundary)`,
       markerPercent: null,
-      precisionNote: 'API score rounded to 20.0% while remaining below the strict 0.20 boundary.',
+      precisionNote: isId
+        ? 'Skor API dibulatkan ke 20,0% namun tetap di bawah batas ketat 0,20.'
+        : 'API score rounded to 20.0% while remaining below the strict 0.20 boundary.',
     }
   }
 
@@ -194,13 +202,19 @@ export function formatScoreDisplay(
       return {
         displayText: `${exactPct.toFixed(2)}%`,
         markerPercent: exactPct,
-        precisionNote: `Just below the ${elevatedCutoffPercent.toFixed(1)}% Elevated cutoff.`,
+        precisionNote: isId
+          ? `Tepat di bawah batas zona Tinggi ${elevatedCutoffPercent.toFixed(1)}%.`
+          : `Just below the ${elevatedCutoffPercent.toFixed(1)}% Elevated cutoff.`,
       }
     }
     return {
-      displayText: `< ${elevatedCutoffPercent.toFixed(1)}% (near boundary)`,
+      displayText: isId
+        ? `< ${elevatedCutoffPercent.toFixed(1)}% (dekat batas)`
+        : `< ${elevatedCutoffPercent.toFixed(1)}% (near boundary)`,
       markerPercent: null,
-      precisionNote: 'API score rounded to 35.0% while remaining below the strict 0.35 boundary.',
+      precisionNote: isId
+        ? 'Skor API dibulatkan ke 35,0% namun tetap di bawah batas ketat 0,35.'
+        : 'API score rounded to 35.0% while remaining below the strict 0.35 boundary.',
     }
   }
 

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, ArrowRight, FileDown, Play, PlugZap, RefreshCw, RotateCcw, Wifi } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Check, FileDown, Play, PlugZap, RefreshCw, RotateCcw, Wifi } from 'lucide-react'
 import { CollapsibleSection } from '@/components/CollapsibleSection'
 import { ScoreSpectrum } from '@/components/ResearchCharts'
 import { useEngine } from '@/context/EngineContext'
 import { useLanguage } from '@/context/LanguageContext'
 import { runScreeningInference, type PredictionPayload } from '@/lib/api'
-import { getBandCopy, getSubgroupWarningText } from '@/lib/i18n'
+import { getBandCopy, getOutcomeSignal, getSubgroupWarningText } from '@/lib/i18n'
 import { modelObservatory } from '@/lib/researchData'
 import {
   BAND_META,
@@ -241,6 +241,8 @@ export function ScreeningLabPage() {
   const [singleStale, setSingleStale] = useState(false)
   const [reportName, setReportName] = useState('')
   const [reportUniv, setReportUniv] = useState('')
+  const [pdfExporting, setPdfExporting] = useState(false)
+  const [pdfDone, setPdfDone] = useState(false)
 
   // Scenario Comparison state
   const [formA, setFormA] = useState<ScreeningFormValues>(COMPARISON_BASELINE_FORM)
@@ -651,13 +653,15 @@ export function ScreeningLabPage() {
                     variant="editorial"
                     headingLevel="h3"
                     title={t('Export 1-page PDF summary', 'Ekspor ringkasan PDF 1 halaman')}
-                    summary={t(
-                      'Optional fields for the PDF header only. Generated locally in your browser; never saved or sent to the API.',
-                      'Kolom opsional khusus header PDF. Dibuat langsung di browser; tidak pernah disimpan atau dikirim ke API.',
-                    )}
-                    badge={t('Client-side', 'Lokal browser')}
+                    badge={lang === 'id' ? 'Bahasa ID · Lokal' : 'English · Local'}
                     defaultOpen
                   >
+                    <p className="mb-3 text-[13px] text-[var(--text-secondary)]">
+                      {t(
+                        'Optional header fields generated locally as a 1-page English PDF matching your active language; zero persistence.',
+                        'Kolom header opsional dibuat lokal sebagai PDF 1 halaman berbahasa Indonesia mengikuti bahasa aktif; tanpa penyimpanan.',
+                      )}
+                    </p>
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <label className="block text-[12px] font-medium text-[var(--text-secondary)]" htmlFor="pdf-name">
                         {t('Name', 'Nama')}
@@ -684,21 +688,35 @@ export function ScreeningLabPage() {
                     </div>
                     <button
                       type="button"
+                      disabled={pdfExporting}
                       onClick={() => {
-                        void import('@/lib/pdfReport').then(({ downloadSimulationReportPdf }) =>
-                          downloadSimulationReportPdf({
-                            participantName: reportName,
-                            universityName: reportUniv,
-                            features: singleResult.submitted,
-                            prediction: singleResult.prediction,
-                            lang,
-                          }),
-                        )
+                        setPdfExporting(true)
+                        void import('@/lib/pdfReport')
+                          .then(({ downloadSimulationReportPdf }) => {
+                            downloadSimulationReportPdf({
+                              participantName: reportName,
+                              universityName: reportUniv,
+                              features: singleResult.submitted,
+                              prediction: singleResult.prediction,
+                              lang,
+                            })
+                            setPdfDone(true)
+                            window.setTimeout(() => setPdfDone(false), 3000)
+                          })
+                          .finally(() => setPdfExporting(false))
                       }}
-                      className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-[14px] font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:bg-[var(--surface-hover)] transition-colors duration-150"
+                      className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-[14px] font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:bg-[var(--surface-hover)] disabled:opacity-60 transition-colors duration-150"
                     >
-                      <FileDown className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-                      {t('Download PDF Report', 'Unduh Laporan PDF')}
+                      {pdfDone ? (
+                        <Check className="h-4 w-4 text-[var(--success)]" aria-hidden="true" />
+                      ) : (
+                        <FileDown className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                      )}
+                      {pdfExporting
+                        ? t('Preparing PDF...', 'Menyiapkan PDF...')
+                        : pdfDone
+                          ? t('PDF downloaded', 'PDF berhasil diunduh')
+                          : t('Download PDF Report', 'Unduh Laporan PDF')}
                     </button>
                   </CollapsibleSection>
 
@@ -863,8 +881,10 @@ function ComparisonResultPanel({
   featsB: ValidatedScreeningPayload
 }) {
   const { lang, t } = useLanguage()
-  const fmtA = formatScoreDisplay(predA.probability, predA.probability_percent, predA.risk_band_key)
-  const fmtB = formatScoreDisplay(predB.probability, predB.probability_percent, predB.risk_band_key)
+  const fmtA = formatScoreDisplay(predA.probability, predA.probability_percent, predA.risk_band_key, undefined, undefined, lang)
+  const fmtB = formatScoreDisplay(predB.probability, predB.probability_percent, predB.risk_band_key, undefined, undefined, lang)
+  const sigA = getOutcomeSignal(predA.risk_band_key, predA.probability, predA.probability_percent, lang)
+  const sigB = getOutcomeSignal(predB.risk_band_key, predB.probability, predB.probability_percent, lang)
   const deltaPp = Number((predB.probability_percent - predA.probability_percent).toFixed(1))
   const sign = deltaPp >= 0 ? '+' : ''
   const metaA = BAND_META[predA.risk_band_key]
@@ -886,8 +906,8 @@ function ComparisonResultPanel({
           className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5"
           style={{ boxShadow: 'var(--shadow-sm)' }}
         >
-          <div className="text-[12.5px] font-medium text-[var(--text-muted)]">
-            {t('Scenario A score', 'Skor Skenario A')}
+          <div className="text-[12px] font-medium text-[var(--text-muted)]">
+            {t('Scenario A probability', 'Probabilitas Skenario A')}
           </div>
           <div className="mt-1 font-mono-num text-[32px] font-bold leading-[1.15] text-[var(--text)]">
             {fmtA.displayText}
@@ -902,14 +922,18 @@ function ComparisonResultPanel({
           >
             {copyA.shortLabel}
           </span>
+          <div className="mt-2 text-[12px] text-[var(--text-secondary)]">
+            <div>{sigA.zoneVerdict}</div>
+            <div className="font-mono-num text-[11px] text-[var(--text-muted)]">@ 0.29: {sigA.binaryVerdict}</div>
+          </div>
         </div>
 
         <div
           className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5"
           style={{ boxShadow: 'var(--shadow-sm)' }}
         >
-          <div className="text-[12.5px] font-medium text-[var(--text-muted)]">
-            {t('Scenario B score', 'Skor Skenario B')}
+          <div className="text-[12px] font-medium text-[var(--text-muted)]">
+            {t('Scenario B probability', 'Probabilitas Skenario B')}
           </div>
           <div className="mt-1 font-mono-num text-[32px] font-bold leading-[1.15] text-[var(--text)]">
             {fmtB.displayText}
@@ -924,6 +948,10 @@ function ComparisonResultPanel({
           >
             {copyB.shortLabel}
           </span>
+          <div className="mt-2 text-[12px] text-[var(--text-secondary)]">
+            <div>{sigB.zoneVerdict}</div>
+            <div className="font-mono-num text-[11px] text-[var(--text-muted)]">@ 0.29: {sigB.binaryVerdict}</div>
+          </div>
         </div>
 
         <div

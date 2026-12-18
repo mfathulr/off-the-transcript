@@ -13,7 +13,7 @@ import {
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { getChartPalette, useTheme, type ThemeMode } from '@/context/ThemeContext'
-import { getBandCopy } from '@/lib/i18n'
+import { getBandCopy, getOutcomeSignal } from '@/lib/i18n'
 import {
   edaAggregates,
   humanizeOrTerm,
@@ -566,34 +566,74 @@ export function ScoreSpectrum({
   const { lang, t } = useLanguage()
   const bandMeta = BAND_META[bandKey]
   const bandCopy = getBandCopy(bandKey, lang)
-  const formatted = formatScoreDisplay(probability, probabilityPercent, bandKey, lowerCutoffPercent, elevatedCutoffPercent)
+  const signal = getOutcomeSignal(bandKey, probability, probabilityPercent, lang)
+  const formatted = formatScoreDisplay(
+    probability,
+    probabilityPercent,
+    bandKey,
+    lowerCutoffPercent,
+    elevatedCutoffPercent,
+    lang,
+  )
 
   return (
     <div className="w-full">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-        <div className="text-[12px] font-medium text-[var(--text-muted)]">
-          {t('Uncalibrated model score', 'Skor model belum terkalibrasi')}
+          <div className="text-[12px] font-medium text-[var(--text-muted)]">
+            {t(
+              'Uncalibrated probability score',
+              'Persentase probabilitas model (belum terkalibrasi)',
+            )}
+          </div>
+          <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
+            <span className="font-mono-num text-[32px] md:text-[36px] font-bold leading-[1.15] tracking-tight text-[var(--text)]">
+              {formatted.displayText}
+            </span>
+            {probability != null ? (
+              <span className="font-mono-num text-[13px] text-[var(--text-muted)]">
+                (p = {probability.toFixed(4)})
+              </span>
+            ) : null}
+          </div>
         </div>
-        <div className="mt-1 font-mono-num text-[32px] md:text-[36px] font-bold leading-[1.15] tracking-tight text-[var(--text)]">
-          {formatted.displayText}
-        </div>
+        <span
+          style={{
+            backgroundColor: bandMeta.pillBgVar,
+            color: bandMeta.pillTextVar,
+            borderColor: bandMeta.pillBorderVar,
+          }}
+          className="inline-flex items-center rounded-[6px] border px-3 py-1 text-[12px] font-semibold"
+        >
+          {bandCopy.title}
+        </span>
       </div>
-      <span
-        style={{
-          backgroundColor: bandMeta.pillBgVar,
-          color: bandMeta.pillTextVar,
-          borderColor: bandMeta.pillBorderVar,
-        }}
-        className="inline-flex items-center rounded-[6px] border px-3 py-1 text-[12px] font-semibold"
-      >
-        {bandCopy.title}
-      </span>
-    </div>
 
-    {formatted.precisionNote ? (
-      <p className="mt-2 text-[13px] text-[var(--text-secondary)]">{formatted.precisionNote}</p>
-    ) : null}
+      {formatted.precisionNote ? (
+        <p className="mt-2 text-[13px] text-[var(--text-secondary)]">{formatted.precisionNote}</p>
+      ) : null}
+
+      <dl className="mt-4 grid grid-cols-1 gap-3 rounded-[8px] bg-[var(--surface-subtle)] px-3.5 py-3 sm:grid-cols-2">
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+            {t('3-zone depression signal', 'Sinyal depresi (3 zona)')}
+          </dt>
+          <dd className="mt-0.5 text-[13px] font-semibold text-[var(--text)]">
+            {signal.zoneVerdict}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+            {t(
+              `Binary cutoff ref. (@ ${signal.cutoffValue.toFixed(2)})`,
+              `Referensi cutoff biner (@ ${signal.cutoffValue.toFixed(2).replace('.', ',')})`,
+            )}
+          </dt>
+          <dd className="mt-0.5 font-mono-num text-[12px] font-semibold text-[var(--text)]">
+            {signal.binaryVerdict}
+          </dd>
+        </div>
+      </dl>
 
       <div className="mt-5">
         <div

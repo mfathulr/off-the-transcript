@@ -1,5 +1,47 @@
 import type { Lang } from '@/context/LanguageContext'
+import { modelObservatory } from './researchData'
 import type { BandKey } from './scoring'
+
+export function getOutcomeSignal(
+  bandKey: BandKey,
+  probability: number | null | undefined,
+  probabilityPercent: number,
+  lang: Lang,
+): {
+  zoneVerdict: string
+  binaryVerdict: string
+  aboveBinaryCutoff: boolean
+  cutoffValue: number
+} {
+  const cutoffValue = modelObservatory.model_summary.frozen_threshold ?? 0.29
+  const exactProb = probability != null ? probability : probabilityPercent / 100
+  const aboveBinaryCutoff = exactProb >= cutoffValue
+  const cutoffStr = lang === 'id' ? cutoffValue.toFixed(2).replace('.', ',') : cutoffValue.toFixed(2)
+
+  if (lang === 'id') {
+    const zoneVerdict =
+      bandKey === 'lower'
+        ? 'Tidak (Sinyal Rendah · Zona Depression=No)'
+        : bandKey === 'gray_zone'
+          ? 'Abu-abu / Belum Konklusif (Zona Tumpang Tindih)'
+          : 'Ya (Sinyal Tinggi · Zona Depression=Yes)'
+    const binaryVerdict = aboveBinaryCutoff
+      ? `Depression=Yes (>= ${cutoffStr}, non-diagnostik)`
+      : `Depression=No (< ${cutoffStr}, bukan jaminan bebas risiko)`
+    return { zoneVerdict, binaryVerdict, aboveBinaryCutoff, cutoffValue }
+  }
+
+  const zoneVerdict =
+    bandKey === 'lower'
+      ? 'No (Lower Signal · Depression=No band)'
+      : bandKey === 'gray_zone'
+        ? 'Uncertain / Gray Zone (Overlap band)'
+        : 'Yes (Elevated Signal · Depression=Yes band)'
+  const binaryVerdict = aboveBinaryCutoff
+    ? `Depression=Yes (>= ${cutoffStr}, non-diagnostic)`
+    : `Depression=No (< ${cutoffStr}, not risk-free)`
+  return { zoneVerdict, binaryVerdict, aboveBinaryCutoff, cutoffValue }
+}
 
 export function getBandCopy(bandKey: BandKey, lang: Lang): { title: string; shortLabel: string; description: string } {
   if (lang === 'id') {

@@ -62,7 +62,11 @@ export function CollapsibleSection({
             ) : null}
             <HeadingTag
               id={headingId}
-              className="mt-1 text-[22px] font-bold leading-[1.25] text-[var(--text)] md:text-[26px]"
+              className={
+                headingLevel === 'h2'
+                  ? 'mt-1 text-[22px] font-bold leading-[1.25] text-[var(--text)] md:text-[26px]'
+                  : 'text-[17px] font-semibold leading-[1.35] text-[var(--text)]'
+              }
             >
               {title}
             </HeadingTag>
