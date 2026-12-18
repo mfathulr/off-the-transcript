@@ -1,3 +1,13 @@
+---
+title: Off the Transcript
+emoji: 🎓
+colorFrom: green
+colorTo: gray
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # off the transcript.
 
 > **There's more to a student than their grades.**
@@ -124,6 +134,18 @@ docker compose --env-file .env -f app/compose.yaml up --build
 ```
 
 The frontend is served at <http://localhost:8080> and the API at <http://localhost:8000>. Both services load configuration from the root `.env` file, and `app/Dockerfile.api` copies `models/frozen_rf_pipeline.joblib` into `/srv/models/frozen_rf_pipeline.joblib`.
+
+## Deploy to Hugging Face Spaces (Free Docker Space)
+
+This repository includes a Hugging Face Spaces YAML header (`sdk: docker`, `app_port: 7860`), root [Dockerfile](Dockerfile), [requirements-app.txt](requirements-app.txt), and [app/start_hf.py](app/start_hf.py) single-container launcher:
+
+1. Create a new Space on <https://huggingface.co/new-space> and choose **Docker** (`Blank`).
+2. Add the Space Git remote and push `main`:
+   ```bash
+   git remote add space https://huggingface.co/spaces/<your-hf-username>/<space-name>
+   git push space main
+   ```
+3. Hugging Face Spaces builds the root `Dockerfile` automatically on **CPU Basic (free, 16 GB RAM)** and serves the NiceGUI + FastAPI app on port `7860`.
 
 ## Data governance & Responsible AI
 

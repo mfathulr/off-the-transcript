@@ -88,7 +88,7 @@ async def under_the_hood_alias_route() -> None:
 if __name__ in {"__main__", "__mp_main__"}:
     ui.run(
         host=os.getenv("WEB_HOST", "127.0.0.1"),
-        port=int(os.getenv("WEB_PORT", "8080")),
+        port=int(os.getenv("PORT", os.getenv("WEB_PORT", "8080"))),
         title="off the transcript.",
         favicon="🪶",
         show=False,
