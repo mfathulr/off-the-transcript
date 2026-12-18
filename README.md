@@ -1,25 +1,28 @@
----
-title: Off the Transcript
-emoji: 🎓
-colorFrom: green
-colorTo: gray
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # off the transcript.
 
 > **There's more to a student than their grades.**
 
-An end-to-end student mental health data science study and **non-clinical 3-zone ML simulation** built with a separated **NiceGUI** frontend and **FastAPI** REST backend. It is intentionally **not** a clinical diagnostic or administrative triage tool.
+An end-to-end student mental health data science study and **non-clinical 3-zone ML simulation** built with a decoupled **React 19 + TypeScript + Vite** frontend (`app/web/`) and **FastAPI** REST inference service (`app/backend/`). It is intentionally **not** a clinical diagnostic or administrative triage tool.
 
-> **Research scope:** End-to-end analysis in `notebooks/00_data_preparation.ipynb` through `notebooks/05_student_clustering.ipynb` spans `4,464` survey records (`3,571` training / `893` untouched holdout). The web application serves verified aggregate exports (`app/backend/data/eda_aggregates.json` and `app/backend/data/model_observatory.json`) alongside an interactive **Screening Lab** powered by the frozen, uncalibrated Random Forest estimator (`models/frozen_rf_pipeline.joblib`, `clinical_diagnosis: false`).
+> **Research scope:** End-to-end analysis in `notebooks/00_data_preparation.ipynb` through `notebooks/05_student_clustering.ipynb` spans `4,464` survey records (`3,571` training / `893` untouched holdout). Static research views read directly from verified aggregate exports (`app/backend/data/eda_aggregates.json` and `app/backend/data/model_observatory.json`), while the **Screening Lab** connects on demand to the frozen, uncalibrated Random Forest estimator (`models/frozen_rf_pipeline.joblib`, `clinical_diagnosis: false`).
+
+## Interface preview
+
+| Overview (Dark Theme) | Screening Lab (Live Inference) |
+| --- | --- |
+| ![Overview](assets/screenshots/overview-dark.png) | ![Screening Lab](assets/screenshots/screening-lab.png) |
+
+| Data Atlas & Archetypes | Model Observatory (Light Theme) |
+| --- | --- |
+| ![Data Atlas](assets/screenshots/data-atlas.png) | ![Model Observatory](assets/screenshots/observatory-light.png) |
 
 ## Project layout
 
 ```text
-requirements.txt                    # Shared dependencies for app, tests, and notebooks
+requirements.txt                    # Full dev dependencies (API, notebooks, tests)
+requirements-api.txt                # Lean runtime dependencies for FastAPI API container
+assets/
+└── screenshots/                    # Web interface preview screenshots for README
 data/
 ├── raw/
 │   └── Student_Depression_Dataset.csv
@@ -41,46 +44,36 @@ src/
 └── utils.py                        # Leakage-safe pipelines, explainability & clustering helpers
 tests/
 ├── conftest.py
-├── test_backend_api.py             # API contracts, aggregate exports & currency-to-BDT conversion
-├── test_frontend_charts.py         # Plotly & ECharts builders against verified JSON exports
-├── test_frontend_v2.py             # Design tokens, routes, boundary formatting, validation & PDF
+├── test_backend_api.py             # API contracts, aggregate exports, currency-to-BDT & inference
 └── test_utils.py                   # Split integrity, pipeline fit, metrics & clustering tests
 app/
 ├── backend/
-│   ├── data/                       # Verified aggregate exports + fallback demo fixtures
+│   ├── data/                       # Verified aggregate JSON exports + fallback demo fixtures
 │   ├── currency.py                 # Deterministic reference FX conversion to BDT
 │   ├── data_access.py              # ResearchDataAccess over aggregate JSONs & frozen model
-│   ├── main.py                     # FastAPI service & OpenAPI docs
+│   ├── main.py                     # FastAPI service, CORS config & OpenAPI docs
 │   └── schemas.py                  # Pydantic v2 request/response models
-├── frontend/
-│   ├── assets/fonts/               # Self-hosted Instrument Serif, DM Sans & JetBrains Mono
-│   ├── components/                 # Reusable cards, notices & 3-zone score spectrum
-│   ├── content/strings.py          # Centralized English UI copy & non-causal overrides
-│   ├── layouts/app_shell.py        # Responsive sidebar/drawer shell & keyboard landmarks
-│   ├── pages/                      # 7 canonical pages (overview .. methodology)
-│   ├── api.py                      # Async HTTPX client with bounded inference timeout
-│   ├── charts.py                   # Plotly & ECharts builders
-│   ├── config.py                   # Palette tokens, routes, currency list & predictor metadata
-│   ├── main.py                     # NiceGUI multipage entrypoint + alias routes
-│   ├── report_pdf.py               # Ephemeral 1-page A4 simulation summary PDF generator
-│   └── theme.py                    # Editorial styling, Quasar overrides & responsive CSS grids
-├── compose.yaml
-├── Dockerfile.api
-└── Dockerfile.web
-.env.example                        # Root environment template (API_TIMEOUT_SECONDS=15)
+├── web/
+│   ├── public/fonts/               # Self-hosted Plus Jakarta Sans, Inter & JetBrains Mono
+│   ├── src/components/             # Layout shell, CollapsibleSection & Recharts visualizations
+│   ├── src/context/                # Engine wakeup polling, EN/ID language & light/dark theme
+│   ├── src/lib/                    # API client, scoring policy, client-side 1-page PDF generator
+│   ├── src/pages/                  # Overview (/), Screening Lab (/lab), Data Atlas (/explorer), Observatory (/observatory)
+│   ├── .env.example                # Frontend Vite configuration template
+│   └── package.json                # React 19, Vite 6, Tailwind CSS v4, Recharts & jsPDF
+├── compose.yaml                    # Docker Compose for FastAPI API service
+└── Dockerfile.api                  # Lightweight API image for local Docker or Render
+.env.example                        # Backend environment template
 ```
 
-## Canonical pages
+## Frontend views
 
-| Route | Aliases | Purpose |
+| Route | Legacy Redirects | Purpose |
 | --- | --- | --- |
-| `/` | — | **Overview**: project motivation, context-gradient preview, KPI row, and non-clinical scope notice. |
-| `/screening` | `/playground` | **Screening Lab**: manual **Single Entry** form (with currency selector converted server-side to BDT, 3-zone spectrum `<0.20` / `0.20 to <0.35` / `>=0.35`, holdout caveats, and optional in-memory **1-page PDF report** export), **Scenario Comparison** (default `IDR`), and **How It Works**. |
-| `/explore` | — | **Data Explorer**: dataset summary, univariate distributions with 95% Wilson CIs, 2-way interactions, and `K=3` student archetypes. |
-| `/findings` | `/between-the-lines` | **Research Findings**: multivariate findings (`Finding 01–03`), HC3 adjusted odds ratios, Holm interaction LRTs, and expandable aggregate tables. |
-| `/observatory` | — | **Model Observatory**: 8-model CV benchmark, nested CV & learning curves, holdout metrics (`ROC-AUC 0.7346`, `PR-AUC 0.4795`, `Brier 0.1715`), TreeSHAP & permutation importance. |
-| `/responsible-ai` | — | **Responsible AI**: target leakage exclusion (`Health_condition`, `Home_division`), low-sensitivity subgroup blind spots, observational limits, and zero-persistence privacy rules. |
-| `/methodology` | `/under-the-hood` | **Methodology**: 7-stage research pipeline diagram, 6-layer service architecture, and artifact provenance. |
+| `/` | `/findings`, `/between-the-lines` | **Overview**: project thesis, social-strata context gradient, KPI summary, and interactive empirical findings (`Cramér's V`, `Holm LRT`, `HC3 ORs`). |
+| `/lab` | `/screening`, `/playground` | **Screening Lab**: manual **Single Entry** form (multi-currency selector converted server-side to BDT, 3-zone spectrum `<0.20` / `0.20 to <0.35` / `>=0.35`, holdout caveats, and client-side **1-page PDF report** export), **Scenario Comparison** (default `IDR`), and **How It Works**. |
+| `/explorer` | `/explore` | **Data Atlas**: 7 univariate distributions with `95% Wilson CIs`, 2-way interaction heatmaps, `K=3` student archetypes, and 9 clustering method benchmarks. |
+| `/observatory` | `/responsible-ai`, `/methodology`, `/under-the-hood` | **Observatory**: 8-model CV benchmark, nested CV, learning curves, TreeSHAP/permutation importance, target leakage exclusion, subgroup blind spots, and reproducible architecture. |
 
 ## REST API
 
@@ -90,72 +83,58 @@ app/
 | `GET` | `/api/analytics/status` | Aggregate-export connection state |
 | `GET` | `/api/analytics/overview` | Dataset overview, univariate CIs, and 2-way interactions |
 | `GET` | `/api/analytics/findings` | Research findings, HC3 GLM odds ratios, interaction LRTs, and clusters |
-| `GET` | `/api/demo/profiles` | Synthetic reference profiles (used as comparison baseline defaults) |
+| `GET` | `/api/demo/profiles` | Synthetic reference profiles (used for backend verification) |
 | `GET` | `/api/demo/currencies` | Supported input currencies (`BDT`, `IDR`, `USD`, `EUR`, `GBP`, `MYR`, `SGD`, `INR`) and reference FX rates |
 | `POST` | `/api/demo/inference` | Converts living cost to BDT, evaluates the 10 baseline predictors against `models/frozen_rf_pipeline.joblib`, and returns an uncalibrated 3-zone score + caveats |
 | `GET` | `/api/models/metadata` | Model version, holdout metrics, reference binary cutoff (`0.29`), and 3-zone holdout bands |
 | `GET` | `/api/models/experiments` | Benchmark comparisons, learning curves, TreeSHAP, subgroup audits, and clustering results |
 
-The frontend communicates strictly via async HTTPX calls to FastAPI and never accesses datasets or model weights directly.
-
 ## Run locally (Windows PowerShell)
 
-From the repository root, create a virtual environment and install dependencies:
+### 1. Python environment & FastAPI backend
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env  # only if .env does not already exist
-```
 
-Start the FastAPI backend in Terminal 1:
-
-```powershell
 .venv\Scripts\python.exe -m uvicorn backend.main:app --app-dir app --host 127.0.0.1 --port 8000
 ```
 
-Start the NiceGUI frontend in Terminal 2:
+Interactive OpenAPI documentation is served at <http://127.0.0.1:8000/docs>.
+
+### 2. React + Vite frontend
 
 ```powershell
-$env:PYTHONPATH="app"
-$env:WEB_HOST="127.0.0.1"
-$env:WEB_PORT="8080"
-$env:API_BASE_URL="http://127.0.0.1:8000"
-.venv\Scripts\python.exe -m frontend.main
+cd app\web
+Copy-Item .env.example .env  # only if .env does not already exist
+npm install
+npm run dev
 ```
 
-Open <http://127.0.0.1:8080> in your browser. Interactive FastAPI OpenAPI docs are at <http://127.0.0.1:8000/docs>. Note that cold-start inference lazily loads `models/frozen_rf_pipeline.joblib` (~4–9s on first call, covered by `API_TIMEOUT_SECONDS=15`).
+Open <http://127.0.0.1:5173> in your browser. All static research visualizations load immediately from verified aggregate JSON exports, and **Connect ML Engine** wakes/connects to the FastAPI scoring service on demand.
 
-## Run with Docker Compose
+## Run API with Docker
 
 ```bash
 docker compose --env-file .env -f app/compose.yaml up --build
 ```
 
-The frontend is served at <http://localhost:8080> and the API at <http://localhost:8000>. Both services load configuration from the root `.env` file, and `app/Dockerfile.api` copies `models/frozen_rf_pipeline.joblib` into `/srv/models/frozen_rf_pipeline.joblib`.
-
-## Deploy to Hugging Face Spaces (Free Docker Space)
-
-This repository includes a Hugging Face Spaces YAML header (`sdk: docker`, `app_port: 7860`), root [Dockerfile](Dockerfile), [requirements-app.txt](requirements-app.txt), and [app/start_hf.py](app/start_hf.py) single-container launcher:
-
-1. Create a new Space on <https://huggingface.co/new-space> and choose **Docker** (`Blank`).
-2. Add the Space Git remote and push `main`:
-   ```bash
-   git remote add space https://huggingface.co/spaces/<your-hf-username>/<space-name>
-   git push space main
-   ```
-3. Hugging Face Spaces builds the root `Dockerfile` automatically on **CPU Basic (free, 16 GB RAM)** and serves the NiceGUI + FastAPI app on port `7860`.
+For split static/API deployment:
+- **Frontend (`app/web/`)**: build static bundle with `npm run build` (`dist/`) for Cloudflare Pages or static edge hosting (`VITE_API_BASE_URL` pointing to the deployed API).
+- **Backend (`app/Dockerfile.api`)**: deploy using `requirements-api.txt` and `models/frozen_rf_pipeline.joblib` (with `CORS_ALLOW_ORIGINS` set to your frontend origin).
 
 ## Data governance & Responsible AI
 
 1. **Train/holdout isolation:** Holdout rows (`n=893`) are excluded from exploratory charts, statistical tests, and unsupervised clustering.
 2. **Non-clinical framing:** Probabilistic 3-zone scores (`Lower < 0.20`, `Gray 0.20 to < 0.35`, `Elevated >= 0.35`) are uncalibrated research estimates (`45.5%` training label overlap on identical socio-demographic profiles), never medical diagnoses.
 3. **Subgroup sensitivity disclosure:** Simulations for `In a Relationship` (`6.1%` holdout recall at `0.29`) and `Complicated` (`n=165` train) always surface verified blind-spot callouts beside the score.
-4. **Zero persistence:** Screening Lab inputs and optional PDF header fields remain strictly ephemeral in session memory and are never logged or stored.
+4. **Zero persistence:** Screening Lab inputs and optional PDF header fields remain strictly ephemeral in session memory and are never logged or stored server-side.
 
-## Running tests
+## Running tests & frontend build
 
 ```powershell
 .venv\Scripts\python.exe -B -m pytest -v -p no:cacheprovider
+npm run build --prefix app/web
 ```

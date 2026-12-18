@@ -1,5 +1,7 @@
 from pathlib import Path
+from unittest.mock import patch
 
+import numpy as np
 from fastapi.testclient import TestClient
 
 from backend.data_access import ResearchDataAccess
@@ -173,9 +175,77 @@ def test_living_cost_currency_conversion_to_bdt():
     assert pred_idr["living_cost_bdt"] == 10950.0
     assert pred_idr["probability"] == pred_bdt["probability"]
 
-    # Converted BDT above 100,000 BDT must fail Pydantic validation with HTTP 422.
-    over_res = client.post(
+    # High living costs (> 100,000 BDT after conversion, e.g., 20,000,000 IDR) must succeed without an upper cap.
+    high_idr_res = client.post(
         "/api/demo/inference",
-        json={"features": dict(base_feats, Cost_currency="USD", Cost_without_study=5000)},
+        json={"features": dict(base_feats, Cost_currency="IDR", Cost_without_study=20000000)},
     )
-    assert over_res.status_code == 422
+    assert high_idr_res.status_code == 200
+    assert high_idr_res.json()["prediction"]["living_cost_bdt"] == 146000.0
+
+    # Negative living costs must still fail Pydantic validation with HTTP 422.
+    neg_res = client.post(
+        "/api/demo/inference",
+        json={"features": dict(base_feats, Cost_currency="USD", Cost_without_study=-1)},
+    )
+    assert neg_res.status_code == 422
+
+
+def test_threshold_bands_and_boundary_cases():
+    sample_feats = {
+        "Gender": "Male",
+        "Age": 22,
+        "Family_background": "Middle class",
+        "Relationship_status": "Single",
+        "Marital_status": "Unmarried",
+        "Living_style": "Family",
+        "Current_semester": 5,
+        "CGPA": 3.45,
+        "friend_circle": "Yes",
+        "Cost_without_study": 9500,
+    }
+
+    class BoundaryModel:
+        def __init__(self, prob: float) -> None:
+            self.prob = prob
+
+        def predict_proba(self, _df):
+            return np.array([[1.0 - self.prob, self.prob]])
+
+    rda = ResearchDataAccess()
+    expected_cases = [
+        (0.199999, "lower"),
+        (0.200000, "gray_zone"),
+        (0.200001, "gray_zone"),
+        (0.349999, "gray_zone"),
+        (0.350000, "elevated"),
+        (0.350001, "elevated"),
+    ]
+    for prob_in, exp_band in expected_cases:
+        with patch.object(rda, "_load_model", return_value=BoundaryModel(prob_in)):
+            pred = rda.predict_screening(sample_feats)
+            assert pred is not None
+            assert pred["risk_band_key"] == exp_band
+
+
+def test_scenario_comparison_baseline_parity():
+    client = TestClient(app)
+    base_feats = {
+        "Gender": "Male",
+        "Age": 22,
+        "Family_background": "Middle class",
+        "Relationship_status": "Single",
+        "Marital_status": "Unmarried",
+        "Living_style": "Family",
+        "Current_semester": 5,
+        "CGPA": 3.45,
+        "friend_circle": "Yes",
+        "Cost_currency": "IDR",
+        "Cost_without_study": 1300000,
+    }
+    mod_feats = dict(base_feats, CGPA=2.90, friend_circle="No")
+    pred_a = client.post("/api/demo/inference", json={"profile_id": "scenario_a", "features": base_feats}).json()["prediction"]
+    pred_b = client.post("/api/demo/inference", json={"profile_id": "scenario_b", "features": mod_feats}).json()["prediction"]
+    assert pred_a["probability_percent"] == 31.0 and pred_a["risk_band_key"] == "gray_zone"
+    assert pred_b["probability_percent"] == 49.4 and pred_b["risk_band_key"] == "elevated"
+    assert round(pred_b["probability_percent"] - pred_a["probability_percent"], 1) == 18.4

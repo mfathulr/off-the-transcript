@@ -1,4 +1,7 @@
+import os
+
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.currency import list_supported_currencies
 from backend.data_access import ResearchDataAccess
@@ -23,6 +26,31 @@ app = FastAPI(
     ),
     version="0.2.0",
 )
+
+_default_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+]
+_extra_origins = [
+    o.strip()
+    for o in os.getenv("CORS_ALLOW_ORIGINS", "").split(",")
+    if o.strip()
+]
+_origin_regex = os.getenv("CORS_ALLOW_ORIGIN_REGEX", "").strip() or None
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(dict.fromkeys(_default_origins + _extra_origins)),
+    allow_origin_regex=_origin_regex,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
+)
+
 data_access = ResearchDataAccess()
 
 

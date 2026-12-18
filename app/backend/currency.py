@@ -28,9 +28,6 @@ CURRENCY_LABELS: dict[str, str] = {
     "INR": "INR · Indian Rupee",
 }
 
-MAX_COST_BDT = 100000.0
-
-
 def convert_living_cost_to_bdt(amount: float, currency: str = "BDT") -> tuple[float, float]:
     """Convert a monthly living cost value from a supported currency into BDT."""
     code = str(currency or "BDT").strip().upper()

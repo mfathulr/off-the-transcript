@@ -1,9 +1,7 @@
-# Unified project dependencies: NiceGUI/FastAPI app, API client, charts, and notebooks.
+# Unified development dependencies: FastAPI REST API, notebook analysis, and tests.
 fastapi>=0.115,<1
 httpx>=0.27,<1
-nicegui>=2.0,<3
-python-dotenv>=1.0,<2
-plotly>=5.24,<7
+joblib>=1.3
 pydantic>=2.8,<3
 uvicorn[standard]>=0.30,<1
 

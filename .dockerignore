@@ -13,3 +13,6 @@ docs
 notebooks
 tests
 data
+app/web/node_modules
+app/web/dist
+app/web/.env

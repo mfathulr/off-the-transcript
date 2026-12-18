@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --brand-primary: #2563EB;
+  --brand-primary-hover: #1D4ED8;
+  --brand-navy: #0C1421;
+  --brand-steel: #1B304B;
+  --brand-sky: #93C5FD;
+
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-subtle: #F1F5F9;
+  --surface-hover: #EFF6FF;
+  --text: #0C1421;
+  --text-secondary: #475569;
+  --text-muted: #59697F;
+  --border: #E2E8F0;
+  --border-strong: #64748B;
+
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-soft: #DBEAFE;
+  --accent-on-soft: #1E40AF;
+  --on-primary: #FFFFFF;
+  --focus: #2563EB;
+
+  --success: #166534;
+  --success-soft: #DCFCE7;
+  --warning: #92400E;
+  --warning-soft: #FEF3C7;
+  --danger: #B91C1C;
+  --danger-soft: #FEE2E2;
+  --info: #1D4ED8;
+  --info-soft: #DBEAFE;
+
+  --band-lower: #0D9488;
+  --band-gray: #B45309;
+  --band-elevated: #B91C1C;
+
+  --chart-grid: #E2E8F0;
+  --chart-axis: #59697F;
+  --chart-tooltip-bg: #FFFFFF;
+  --chart-tooltip-text: #0C1421;
+
+  --shadow-sm: 0 1px 2px rgb(12 20 33 / 0.05);
+  --shadow-md: 0 8px 24px rgb(12 20 33 / 0.07);
+
+  --font-heading: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --brand-primary: #2563EB;
+  --brand-primary-hover: #1D4ED8;
+  --brand-navy: #0C1421;
+  --brand-steel: #1B304B;
+  --brand-sky: #93C5FD;
+
+  --bg: #0C1421;
+  --surface: #121E2E;
+  --surface-subtle: #18283D;
+  --surface-hover: #1B304B;
+  --text: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --border: #26364A;
+  --border-strong: #64748B;
+
+  --accent: #93C5FD;
+  --accent-hover: #BFDBFE;
+  --accent-soft: #1B304B;
+  --accent-on-soft: #BFDBFE;
+  --on-primary: #FFFFFF;
+  --focus: #93C5FD;
+
+  --success: #86EFAC;
+  --success-soft: #143323;
+  --warning: #FCD34D;
+  --warning-soft: #382A12;
+  --danger: #FCA5A5;
+  --danger-soft: #3A2028;
+  --info: #93C5FD;
+  --info-soft: #1B304B;
+
+  --band-lower: #2DD4BF;
+  --band-gray: #FBBF24;
+  --band-elevated: #F87171;
+
+  --chart-grid: #26364A;
+  --chart-axis: #94A3B8;
+  --chart-tooltip-bg: #18283D;
+  --chart-tooltip-text: #F8FAFC;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.15);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    font-family: var(--font-heading);
+    letter-spacing: 0;
+  }
+
+  button:not(:disabled),
+  [role="tab"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: 12px;
+  z-index: 100;
+  background: var(--brand-primary);
+  color: var(--on-primary);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

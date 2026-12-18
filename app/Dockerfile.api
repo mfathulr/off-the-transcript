@@ -5,12 +5,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1
 WORKDIR /srv/app
 
-COPY requirements.txt /srv/requirements.txt
-RUN pip install --no-cache-dir -r /srv/requirements.txt
+COPY requirements-api.txt /srv/requirements-api.txt
+RUN pip install --no-cache-dir -r /srv/requirements-api.txt
 COPY app/backend ./backend
 COPY models/frozen_rf_pipeline.joblib /srv/models/frozen_rf_pipeline.joblib
-RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /srv/app
+RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /srv/app /srv/models
 USER appuser
 
 EXPOSE 8000
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]

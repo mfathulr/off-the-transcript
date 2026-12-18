@@ -2,7 +2,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from backend.currency import MAX_COST_BDT, SupportedCurrency, convert_living_cost_to_bdt
+from backend.currency import SupportedCurrency, convert_living_cost_to_bdt
 
 
 class HealthResponse(BaseModel):
@@ -120,16 +120,13 @@ class ScreeningInput(BaseModel):
     CGPA: float = Field(ge=0.0, le=4.0)
     friend_circle: Literal["No", "Yes"]
     Cost_currency: SupportedCurrency = "BDT"
-    Cost_without_study: float = Field(ge=0.0)
+    Cost_without_study: float = Field(ge=0.0, allow_inf_nan=False)
 
     @model_validator(mode="after")
     def validate_converted_living_cost(self) -> "ScreeningInput":
         converted_bdt, _ = convert_living_cost_to_bdt(self.Cost_without_study, self.Cost_currency)
-        if not (0.0 <= converted_bdt <= MAX_COST_BDT):
-            raise ValueError(
-                f"Converted monthly living cost ({converted_bdt:,.2f} BDT from {self.Cost_without_study:g} {self.Cost_currency}) "
-                f"must be between 0 and {int(MAX_COST_BDT):,} BDT."
-            )
+        if converted_bdt < 0.0:
+            raise ValueError("Converted monthly living cost must be 0 or greater.")
         return self
 
 

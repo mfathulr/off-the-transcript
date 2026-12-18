@@ -22,6 +22,7 @@
 
 # Private documentation, audits, acceptance reviews, and historical screenshots
 /docs/
+DESIGN.md
 
 # Internal research integrity verification manifest (local only)
 /data/processed/research_integrity_manifest.json
@@ -42,9 +43,15 @@
 *.pdf
 *.tmp
 
-# Python and tooling caches
+# Python, TypeScript, Node, and tooling caches
 __pycache__/
 *.py[cod]
+*.tsbuildinfo
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+node_modules/
+/app/web/dist/
+/app/web/.env
+/app/web/.env.*
+!/app/web/.env.example
