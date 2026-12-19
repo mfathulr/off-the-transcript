@@ -1,0 +1,15 @@
+{
+  "config_sha256": "26e5cb1705b6aaf283325a5713dedeeed1d1088f13a7f20519bb520d6710c5f4",
+  "split_registry_identity": "5398d1bcfc3896dceed8b765cfd9f8842a02707acfd989a3ab229e04a6d3ce49",
+  "development_sha256": "d87a5ceb434cf6a23ac748201e6b69b1146349c79d944aeb9a488c1b20f6cfcc",
+  "candidate_order": [
+    "rf_regularized",
+    "xgboost",
+    "ebm_additive",
+    "spline_logistic",
+    "spline_logistic_combined",
+    "dummy"
+  ],
+  "candidate_configurations": 10,
+  "outer_fold_count": 15
+}

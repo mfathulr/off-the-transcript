@@ -1,0 +1,18 @@
+{
+  "config_sha256": "568624e1bfaa17142eaf8456f94f47069c131fb97eea4076e73853d6bab4f1cf",
+  "development_sha256": "d87a5ceb434cf6a23ac748201e6b69b1146349c79d944aeb9a488c1b20f6cfcc",
+  "split_registry_identity": "44df812e2a41b905b5457ae7059b548ae073c78bf3e1147316fe65678fd4dc9e",
+  "candidate_order": [
+    "dummy",
+    "logistic",
+    "rf_regularized",
+    "spline_logistic",
+    "ebm_additive",
+    "ebm_two_interactions",
+    "catboost",
+    "xgboost",
+    "historical_rf_reference"
+  ],
+  "configurations": 24,
+  "historical_holdout_accessed": false
+}

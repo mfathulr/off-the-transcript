@@ -1,0 +1,42 @@
+{
+  "experiment_version": "2.0.0-phase02-frozen-1",
+  "experiment_id": "phase02_full_5x3_001",
+  "status": "prespecified_before_full_evaluation",
+  "research_objective": "Compare native-probability generalization of bounded linear, additive, forest, and boosting candidates for the recorded non-clinical Depression=Yes survey label.",
+  "outcome": {"column": "Depression", "positive_label": "Yes", "construction": "unverified survey label", "clinical_diagnosis": false},
+  "development_file": "data/processed/student_depression_train.csv",
+  "development_sha256": "d87a5ceb434cf6a23ac748201e6b69b1146349c79d944aeb9a488c1b20f6cfcc",
+  "development_rows": 3571,
+  "historical_holdout_policy": "Never open or use the 893-row holdout in Phase 02 experiments.",
+  "predictors": ["Gender", "Age", "Family_background", "Relationship_status", "Marital_status", "Living_style", "Current_semester", "CGPA", "friend_circle", "Cost_without_study"],
+  "excluded": ["Health_condition", "Home_division"],
+  "seeds": {"outer": 43, "inner": 42, "estimator": 42, "bootstrap": 45},
+  "cv": {"outer": 5, "inner": 3, "repeats": 1, "strategy": "individual_stratified"},
+  "primary_metric": "average_precision",
+  "secondary_metrics": ["positive_prevalence", "roc_auc", "brier_score", "brier_skill_score", "log_loss", "calibration_intercept", "calibration_slope", "train_validation_gap", "fit_seconds", "predict_seconds", "model_complexity"],
+  "selection": {"eligible_candidates": ["dummy", "logistic", "rf_regularized", "spline_logistic", "ebm_additive", "ebm_two_interactions", "catboost", "xgboost"], "ap_practical_tolerance": 0.01, "brier_practical_tolerance": 0.003, "rule": "Within 0.01 of best inner mean AP, choose lowest mean inner Brier; within 0.003 Brier, choose lower prespecified complexity rank, then registry order. Historical RF is ineligible.", "complexity_order": ["dummy", "logistic", "spline_logistic", "ebm_additive", "rf_regularized", "ebm_two_interactions", "catboost", "xgboost"]},
+  "probability_policy": {"calibration": "native_only", "threshold_selection": "none", "reported_threshold_metrics": "descriptive_only_at_0.5"},
+  "uncertainty": {"paired": "corrected_resampled_t_interval_on_matching_outer_fold_AP; exploratory", "observation_bootstrap": "300 stratified-unaware draws on pooled outer predictions; conditional on fitted procedure", "fold_distribution": "all five folds with mean and sample SD"},
+  "compute_budget": {"max_configurations": 24, "max_inner_fits": 345, "max_outer_candidate_refits": 45, "max_learning_curve_fits": 30, "thread_policy": "single thread per fit", "expected_wall_minutes": "10-25; hardware dependent", "stop_rule": "do not expand registry based on outer scores"},
+  "gam_decision": "The regularized spline-logistic additive pipeline is the GAM-style candidate; no separate GAM dependency is added because it tests the same smooth additive hypothesis at this stage.",
+  "early_stopping": "EBM internal validation is drawn from its fit partition; CatBoost and XGBoost use fixed rounds without early stopping.",
+  "candidates": {
+    "dummy": {"stage": "A", "preprocessing": "fold-fitted common encoder", "configurations": [{"strategy": "prior"}]},
+    "logistic": {"stage": "A", "preprocessing": "fold-fitted numeric scaling and one-hot encoding", "configurations": [{"C": 0.1}, {"C": 1.0}, {"C": 10.0}]},
+    "rf_regularized": {"stage": "A/B", "preprocessing": "fold-fitted one-hot encoding; numeric passthrough", "configurations": [
+      {"n_estimators": 150, "max_depth": 4, "min_samples_leaf": 15, "min_samples_split": 30, "max_features": "sqrt", "max_samples": 0.8, "ccp_alpha": 0.0},
+      {"n_estimators": 150, "max_depth": 6, "min_samples_leaf": 10, "min_samples_split": 20, "max_features": "sqrt", "max_samples": 0.8, "ccp_alpha": 0.0},
+      {"n_estimators": 150, "max_depth": 8, "min_samples_leaf": 5, "min_samples_split": 10, "max_features": "sqrt", "max_samples": 0.8, "ccp_alpha": 0.0},
+      {"n_estimators": 150, "max_depth": 10, "min_samples_leaf": 10, "min_samples_split": 20, "max_features": 0.5, "max_samples": 0.8, "ccp_alpha": 0.0},
+      {"n_estimators": 150, "max_depth": 8, "min_samples_leaf": 20, "min_samples_split": 30, "max_features": 0.8, "max_samples": 0.6, "ccp_alpha": 0.0005},
+      {"n_estimators": 150, "max_depth": 12, "min_samples_leaf": 2, "min_samples_split": 10, "max_features": "sqrt", "max_samples": 1.0, "ccp_alpha": 0.0},
+      {"n_estimators": 150, "max_depth": 6, "min_samples_leaf": 30, "min_samples_split": 50, "max_features": 0.5, "max_samples": 0.6, "ccp_alpha": 0.001}
+    ]},
+    "spline_logistic": {"stage": "C", "preprocessing": "fold-fitted cubic spline knots for Age and Cost_without_study; scaled other numeric; one-hot categorical", "configurations": [{"C": 0.1, "n_knots": 4}, {"C": 1.0, "n_knots": 4}, {"C": 0.1, "n_knots": 6}, {"C": 1.0, "n_knots": 6}]},
+    "ebm_additive": {"stage": "C", "preprocessing": "native mixed-type DataFrame", "configurations": [{"interactions": 0, "max_rounds": 200, "outer_bags": 2, "max_bins": 64, "min_samples_leaf": 10}]},
+    "ebm_two_interactions": {"stage": "C", "preprocessing": "native mixed-type DataFrame", "configurations": [{"interactions": 2, "max_rounds": 200, "outer_bags": 2, "max_bins": 64, "min_samples_leaf": 10}]},
+    "catboost": {"stage": "D", "preprocessing": "native categorical DataFrame", "configurations": [{"iterations": 200, "depth": 3, "learning_rate": 0.05, "l2_leaf_reg": 10, "random_strength": 1.0, "rsm": 0.8}, {"iterations": 250, "depth": 4, "learning_rate": 0.04, "l2_leaf_reg": 15, "random_strength": 1.0, "rsm": 0.8}, {"iterations": 300, "depth": 5, "learning_rate": 0.03, "l2_leaf_reg": 20, "random_strength": 2.0, "rsm": 0.8}]},
+    "xgboost": {"stage": "D", "preprocessing": "fold-fitted one-hot encoding; numeric passthrough", "configurations": [{"n_estimators": 200, "max_depth": 2, "learning_rate": 0.05, "min_child_weight": 10, "subsample": 0.8, "colsample_bytree": 0.8, "reg_alpha": 0.1, "reg_lambda": 5.0}, {"n_estimators": 250, "max_depth": 3, "learning_rate": 0.04, "min_child_weight": 15, "subsample": 0.8, "colsample_bytree": 0.8, "reg_alpha": 0.5, "reg_lambda": 10.0}, {"n_estimators": 300, "max_depth": 4, "learning_rate": 0.03, "min_child_weight": 20, "subsample": 0.7, "colsample_bytree": 0.7, "reg_alpha": 1.0, "reg_lambda": 15.0}]},
+    "historical_rf_reference": {"stage": "A diagnostic only", "preprocessing": "historical v1 fold-fitted scaling and one-hot encoding", "selection_eligible": false, "configurations": [{"n_estimators": 200, "max_depth": 8, "min_samples_leaf": 1, "min_samples_split": 10, "max_features": "sqrt", "criterion": "log_loss"}]}
+  }
+}

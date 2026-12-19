@@ -1,0 +1,1987 @@
+{
+  "schema_version": "2.0.0-phase05a",
+  "title": "Off the Transcript — An Exploratory Machine Learning Study of Student Mental Health",
+  "model_version": "v2.0 research artifact",
+  "research_scope": {
+    "outcome": "recorded Depression=Yes survey label; clinical construction unverified",
+    "development_n": 3571,
+    "development_positive_n": 961,
+    "historical_holdout_n": 893,
+    "historical_holdout_used_in_v2_development": false,
+    "predictors": [
+      "Gender",
+      "Age",
+      "Family_background",
+      "Relationship_status",
+      "Marital_status",
+      "Living_style",
+      "Current_semester",
+      "CGPA",
+      "friend_circle",
+      "Cost_without_study"
+    ],
+    "excluded_predictors": [
+      "Health_condition",
+      "Home_division"
+    ],
+    "study_adaptation": "Phase 02–04 candidate and representation decisions were informed by repeated use of the same development set."
+  },
+  "data_quality": {
+    "source_rows": 4464,
+    "development_rows": 3571,
+    "missing_values": 0,
+    "exact_duplicate_rows": 0,
+    "boundary_flagged_development_rows": 37,
+    "coarse_profile_overlap": {
+      "mixed_label_profiles": 311,
+      "repeated_profiles": 684,
+      "interpretation": "Observed label disagreement among repeated coarse profiles; does not establish irreducible noise."
+    }
+  },
+  "statistical_eda": {
+    "scope": "historical v1 descriptive analysis on the same 3,571 development observations; not model performance",
+    "relationship_gender_counts": [
+      {
+        "row": "Female",
+        "col": "In a Relationship",
+        "n": 959,
+        "yes_n": 134,
+        "yes_rate_percent": 14.0,
+        "wilson_95_percent": "11.9-16.3"
+      },
+      {
+        "row": "Female",
+        "col": "Single",
+        "n": 925,
+        "yes_n": 371,
+        "yes_rate_percent": 40.1,
+        "wilson_95_percent": "37.0-43.3"
+      },
+      {
+        "row": "Male",
+        "col": "Single",
+        "n": 1308,
+        "yes_n": 433,
+        "yes_rate_percent": 33.1,
+        "wilson_95_percent": "30.6-35.7"
+      }
+    ],
+    "cgpa_friend_counts": [
+      {
+        "row": "Lower CGPA",
+        "col": "No",
+        "n": 366,
+        "yes_n": 163,
+        "yes_rate_percent": 44.5,
+        "wilson_95_percent": "39.5-49.7"
+      },
+      {
+        "row": "Lower CGPA",
+        "col": "Yes",
+        "n": 836,
+        "yes_n": 225,
+        "yes_rate_percent": 26.9,
+        "wilson_95_percent": "24.0-30.0"
+      },
+      {
+        "row": "Mid CGPA",
+        "col": "No",
+        "n": 308,
+        "yes_n": 96,
+        "yes_rate_percent": 31.2,
+        "wilson_95_percent": "26.3-36.5"
+      },
+      {
+        "row": "Mid CGPA",
+        "col": "Yes",
+        "n": 874,
+        "yes_n": 202,
+        "yes_rate_percent": 23.1,
+        "wilson_95_percent": "20.4-26.0"
+      },
+      {
+        "row": "Higher CGPA",
+        "col": "No",
+        "n": 311,
+        "yes_n": 85,
+        "yes_rate_percent": 27.3,
+        "wilson_95_percent": "22.7-32.5"
+      },
+      {
+        "row": "Higher CGPA",
+        "col": "Yes",
+        "n": 876,
+        "yes_n": 190,
+        "yes_rate_percent": 21.7,
+        "wilson_95_percent": "19.1-24.5"
+      }
+    ],
+    "interaction_tests": [
+      {
+        "pair": "Gender x Relationship_status",
+        "likelihood_ratio": 59.52,
+        "holm_p": 0.0
+      },
+      {
+        "pair": "CGPA x friend_circle",
+        "likelihood_ratio": 9.26,
+        "holm_p": 0.0117
+      },
+      {
+        "pair": "Family_background x Cost_without_study",
+        "likelihood_ratio": 7.0,
+        "holm_p": 0.1206
+      },
+      {
+        "pair": "Relationship_status x friend_circle",
+        "likelihood_ratio": 2.74,
+        "holm_p": 0.76238
+      },
+      {
+        "pair": "Gender x Living_style",
+        "likelihood_ratio": 0.36,
+        "holm_p": 0.88081
+      },
+      {
+        "pair": "Living_style x Cost_without_study",
+        "likelihood_ratio": 0.6,
+        "holm_p": 0.88081
+      }
+    ],
+    "caution": "Cross-sectional associations only. Gender × relationship quasi-complete separation makes coefficient interpretation unstable."
+  },
+  "feature_ablation": {
+    "source_phase": "v2 Phase 03",
+    "estimand": "fixed estimator within matched outer folds",
+    "rows": [
+      {
+        "family": "rf_regularized",
+        "representation": "all",
+        "mean_outer_fold_ap": 0.5011383846545456,
+        "mean_outer_fold_brier": 0.17037101795961598
+      },
+      {
+        "family": "rf_regularized",
+        "representation": "drop_demographic",
+        "mean_outer_fold_ap": 0.49317206357555393,
+        "mean_outer_fold_brier": 0.17225874544559783
+      },
+      {
+        "family": "rf_regularized",
+        "representation": "drop_academic",
+        "mean_outer_fold_ap": 0.4707837865050527,
+        "mean_outer_fold_brier": 0.1730072834806799
+      },
+      {
+        "family": "rf_regularized",
+        "representation": "drop_social",
+        "mean_outer_fold_ap": 0.3953470139968774,
+        "mean_outer_fold_brier": 0.18612960944214257
+      },
+      {
+        "family": "rf_regularized",
+        "representation": "drop_economic",
+        "mean_outer_fold_ap": 0.4650932901546526,
+        "mean_outer_fold_brier": 0.17481844514405917
+      },
+      {
+        "family": "rf_regularized",
+        "representation": "only_demographic",
+        "mean_outer_fold_ap": 0.32182652764579717,
+        "mean_outer_fold_brier": 0.19363991018109875
+      },
+      {
+        "family": "rf_regularized",
+        "representation": "only_academic",
+        "mean_outer_fold_ap": 0.34258176258371176,
+        "mean_outer_fold_brier": 0.1942883685677212
+      },
+      {
+        "family": "rf_regularized",
+        "representation": "only_social",
+        "mean_outer_fold_ap": 0.40424704255228533,
+        "mean_outer_fold_brier": 0.17957558804670687
+      },
+      {
+        "family": "rf_regularized",
+        "representation": "only_economic",
+        "mean_outer_fold_ap": 0.3218416765974553,
+        "mean_outer_fold_brier": 0.19553635476761352
+      },
+      {
+        "family": "xgboost",
+        "representation": "all",
+        "mean_outer_fold_ap": 0.4997468797468693,
+        "mean_outer_fold_brier": 0.1693444893075821
+      },
+      {
+        "family": "xgboost",
+        "representation": "drop_demographic",
+        "mean_outer_fold_ap": 0.491077555387316,
+        "mean_outer_fold_brier": 0.17217805099522698
+      },
+      {
+        "family": "xgboost",
+        "representation": "drop_academic",
+        "mean_outer_fold_ap": 0.4661908312978079,
+        "mean_outer_fold_brier": 0.17272469751225056
+      },
+      {
+        "family": "xgboost",
+        "representation": "drop_social",
+        "mean_outer_fold_ap": 0.3830421704515436,
+        "mean_outer_fold_brier": 0.18768431283812292
+      },
+      {
+        "family": "xgboost",
+        "representation": "drop_economic",
+        "mean_outer_fold_ap": 0.46254654898782227,
+        "mean_outer_fold_brier": 0.17483701647357602
+      },
+      {
+        "family": "xgboost",
+        "representation": "only_demographic",
+        "mean_outer_fold_ap": 0.3118593235728055,
+        "mean_outer_fold_brier": 0.1940268017824959
+      },
+      {
+        "family": "xgboost",
+        "representation": "only_academic",
+        "mean_outer_fold_ap": 0.33400860269072585,
+        "mean_outer_fold_brier": 0.19457356047673038
+      },
+      {
+        "family": "xgboost",
+        "representation": "only_social",
+        "mean_outer_fold_ap": 0.3946835873364466,
+        "mean_outer_fold_brier": 0.1799509195102815
+      },
+      {
+        "family": "xgboost",
+        "representation": "only_economic",
+        "mean_outer_fold_ap": 0.32890530224991893,
+        "mean_outer_fold_brier": 0.1930691642365523
+      }
+    ]
+  },
+  "repeated_nested_cv": {
+    "source_phase": "v2 Phase 04",
+    "outer_repeats": 3,
+    "outer_folds": 5,
+    "inner_folds": 3,
+    "candidates": [
+      {
+        "family": "dummy",
+        "procedure": "candidate-specific, training-selected calibration",
+        "within_repeat_pooled": [
+          {
+            "repeat": 0,
+            "average_precision": 0.26894867954638735,
+            "roc_auc": 0.49958376690946926,
+            "brier_score": 0.1966909612614743,
+            "brier_skill_score": -4.793600745234272e-07,
+            "log_loss": 0.5823741464772265
+          },
+          {
+            "repeat": 1,
+            "average_precision": 0.26894867954638735,
+            "roc_auc": 0.49958376690946926,
+            "brier_score": 0.19669096126147434,
+            "brier_skill_score": -4.793600747454718e-07,
+            "log_loss": 0.5823741464772265
+          },
+          {
+            "repeat": 2,
+            "average_precision": 0.26894867954638735,
+            "roc_auc": 0.49958376690946926,
+            "brier_score": 0.19669096126147434,
+            "brier_skill_score": -4.793600747454718e-07,
+            "log_loss": 0.5823741464772265
+          }
+        ],
+        "mean_across_repeats": {
+          "average_precision": 0.26894867954638735,
+          "roc_auc": 0.4995837669094693,
+          "brier_score": 0.19669096126147434,
+          "brier_skill_score": -4.793600746714569e-07,
+          "log_loss": 0.5823741464772265
+        },
+        "outer_fold_ap_sd": 0.0004233580795401117,
+        "train_validation_ap_gap_mean": 2.1473718689879461e-07,
+        "mean_selection_and_fit_seconds": 0.1420388466673709,
+        "complexity_example": {
+          "strategy": "prior"
+        }
+      },
+      {
+        "family": "ebm_additive",
+        "procedure": "candidate-specific, training-selected calibration",
+        "within_repeat_pooled": [
+          {
+            "repeat": 0,
+            "average_precision": 0.4656913367581328,
+            "roc_auc": 0.7278692772933686,
+            "brier_score": 0.17256682159652662,
+            "brier_skill_score": 0.12264954519813209,
+            "log_loss": 0.5165491949521935
+          },
+          {
+            "repeat": 1,
+            "average_precision": 0.4711455507723204,
+            "roc_auc": 0.7285659892911678,
+            "brier_score": 0.17211350514105742,
+            "brier_skill_score": 0.12495426052345082,
+            "log_loss": 0.5151576268317346
+          },
+          {
+            "repeat": 2,
+            "average_precision": 0.47057959914559,
+            "roc_auc": 0.727071098512485,
+            "brier_score": 0.17245327924634296,
+            "brier_skill_score": 0.12322680814851428,
+            "log_loss": 0.5161370049075563
+          }
+        ],
+        "mean_across_repeats": {
+          "average_precision": 0.46913882889201436,
+          "roc_auc": 0.7278354550323405,
+          "brier_score": 0.172377868661309,
+          "brier_skill_score": 0.12361020462336574,
+          "log_loss": 0.5159479422304948
+        },
+        "outer_fold_ap_sd": 0.025307369850760136,
+        "train_validation_ap_gap_mean": 0.014308148408007974,
+        "mean_selection_and_fit_seconds": 3.1762038266669452,
+        "complexity_example": {
+          "configured_max_rounds": 200,
+          "interaction_terms": 0,
+          "terms": 10
+        }
+      },
+      {
+        "family": "rf_regularized",
+        "procedure": "candidate-specific, training-selected calibration",
+        "within_repeat_pooled": [
+          {
+            "repeat": 0,
+            "average_precision": 0.5025946423100214,
+            "roc_auc": 0.7434732338998729,
+            "brier_score": 0.1679719112542801,
+            "brier_skill_score": 0.14601062145396848,
+            "log_loss": 0.5002747923560491
+          },
+          {
+            "repeat": 1,
+            "average_precision": 0.5139998779579721,
+            "roc_auc": 0.7491691285817377,
+            "brier_score": 0.16645044318651786,
+            "brier_skill_score": 0.15374594791399177,
+            "log_loss": 0.49734792369608916
+          },
+          {
+            "repeat": 2,
+            "average_precision": 0.5113663810252242,
+            "roc_auc": 0.7445389341402833,
+            "brier_score": 0.16746703094768456,
+            "brier_skill_score": 0.14857749359378092,
+            "log_loss": 0.5002888128128886
+          }
+        ],
+        "mean_across_repeats": {
+          "average_precision": 0.5093203004310726,
+          "roc_auc": 0.7457270988739646,
+          "brier_score": 0.16729646179616084,
+          "brier_skill_score": 0.14944468765391372,
+          "log_loss": 0.49930384295500896
+        },
+        "outer_fold_ap_sd": 0.036927767506096824,
+        "train_validation_ap_gap_mean": 0.15659625711453243,
+        "mean_selection_and_fit_seconds": 9.860467086666905,
+        "complexity_example": {
+          "max_depth_bound": 8,
+          "mean_depth": 8.0,
+          "mean_leaf_count": 79.33333333333333,
+          "min_samples_leaf": 5,
+          "trees": 150
+        }
+      },
+      {
+        "family": "spline_logistic",
+        "procedure": "candidate-specific, training-selected calibration",
+        "within_repeat_pooled": [
+          {
+            "repeat": 0,
+            "average_precision": 0.4633117578283831,
+            "roc_auc": 0.725264232261254,
+            "brier_score": 0.17307583193555842,
+            "brier_skill_score": 0.1200616754771926,
+            "log_loss": 0.5179825291844985
+          },
+          {
+            "repeat": 1,
+            "average_precision": 0.47066531830425146,
+            "roc_auc": 0.726822514861196,
+            "brier_score": 0.1724128035700577,
+            "brier_skill_score": 0.12343259134987805,
+            "log_loss": 0.5165898603552689
+          },
+          {
+            "repeat": 2,
+            "average_precision": 0.465491548368503,
+            "roc_auc": 0.7227301541736935,
+            "brier_score": 0.17339575749643138,
+            "brier_skill_score": 0.11843513548684093,
+            "log_loss": 0.5196168430378122
+          }
+        ],
+        "mean_across_repeats": {
+          "average_precision": 0.46648954150037913,
+          "roc_auc": 0.7249389670987144,
+          "brier_score": 0.17296146433401582,
+          "brier_skill_score": 0.12064313410463719,
+          "log_loss": 0.5180630775258598
+        },
+        "outer_fold_ap_sd": 0.025692480211432545,
+        "train_validation_ap_gap_mean": 0.010104372281853206,
+        "mean_selection_and_fit_seconds": 1.4617519666666339,
+        "complexity_example": {
+          "C": 0.1,
+          "encoded_features": 27,
+          "nonzero_coefficients": 27
+        }
+      },
+      {
+        "family": "spline_logistic_combined",
+        "procedure": "candidate-specific, training-selected calibration",
+        "within_repeat_pooled": [
+          {
+            "repeat": 0,
+            "average_precision": 0.4794219083796097,
+            "roc_auc": 0.7363023829743124,
+            "brier_score": 0.1704937381314085,
+            "brier_skill_score": 0.1331893506145877,
+            "log_loss": 0.5081702050030052
+          },
+          {
+            "repeat": 1,
+            "average_precision": 0.48592502350557665,
+            "roc_auc": 0.7374057594858484,
+            "brier_score": 0.16994365933095212,
+            "brier_skill_score": 0.13598601732776183,
+            "log_loss": 0.5068611895351176
+          },
+          {
+            "repeat": 2,
+            "average_precision": 0.4824032199639163,
+            "roc_auc": 0.734616718695803,
+            "brier_score": 0.17059645820388764,
+            "brier_skill_score": 0.13266710942434567,
+            "log_loss": 0.5087899654549235
+          }
+        ],
+        "mean_across_repeats": {
+          "average_precision": 0.4825833839497009,
+          "roc_auc": 0.7361082870519878,
+          "brier_score": 0.17034461855541608,
+          "brier_skill_score": 0.13394749245556506,
+          "log_loss": 0.5079404533310155
+        },
+        "outer_fold_ap_sd": 0.025486406807247265,
+        "train_validation_ap_gap_mean": 0.015090055638448367,
+        "mean_selection_and_fit_seconds": 1.9637113800003134,
+        "complexity_example": {
+          "C": 1.0,
+          "encoded_features": 46,
+          "nonzero_coefficients": 46
+        }
+      },
+      {
+        "family": "xgboost",
+        "procedure": "candidate-specific, training-selected calibration",
+        "within_repeat_pooled": [
+          {
+            "repeat": 0,
+            "average_precision": 0.4862499239401356,
+            "roc_auc": 0.7395387547294685,
+            "brier_score": 0.16948177987767155,
+            "brier_skill_score": 0.13833426796279302,
+            "log_loss": 0.5063404038301003
+          },
+          {
+            "repeat": 1,
+            "average_precision": 0.4982635528113153,
+            "roc_auc": 0.7396870676697724,
+            "brier_score": 0.16884165640251853,
+            "brier_skill_score": 0.14158873262094118,
+            "log_loss": 0.5048932147515897
+          },
+          {
+            "repeat": 2,
+            "average_precision": 0.48967973821644484,
+            "roc_auc": 0.7379641258108374,
+            "brier_score": 0.1696559795044363,
+            "brier_skill_score": 0.1374486161303352,
+            "log_loss": 0.5068533035957742
+          }
+        ],
+        "mean_across_repeats": {
+          "average_precision": 0.49139773832263195,
+          "roc_auc": 0.7390633160700261,
+          "brier_score": 0.1693264719282088,
+          "brier_skill_score": 0.13912387223802314,
+          "log_loss": 0.5060289740591547
+        },
+        "outer_fold_ap_sd": 0.024094220439992434,
+        "train_validation_ap_gap_mean": 0.0621979741169503,
+        "mean_selection_and_fit_seconds": 13.597962526666864,
+        "complexity_example": {
+          "depth_bound": 2,
+          "trees": 200
+        }
+      }
+    ],
+    "complete_procedure": {
+      "procedure": "complete family, hyperparameter and calibration selection within outer training",
+      "within_repeat_pooled": [
+        {
+          "repeat": 0,
+          "average_precision": 0.48249920299810173,
+          "roc_auc": 0.7388894869249385,
+          "brier_score": 0.16981846118722435,
+          "brier_skill_score": 0.13662253973295935,
+          "log_loss": 0.5059282277446062
+        },
+        {
+          "repeat": 1,
+          "average_precision": 0.5139998779579721,
+          "roc_auc": 0.7491691285817377,
+          "brier_score": 0.16645044318651786,
+          "brier_skill_score": 0.15374594791399177,
+          "log_loss": 0.49734792369608916
+        },
+        {
+          "repeat": 2,
+          "average_precision": 0.5113663810252242,
+          "roc_auc": 0.7445389341402833,
+          "brier_score": 0.16746703094768456,
+          "brier_skill_score": 0.14857749359378092,
+          "log_loss": 0.5002888128128886
+        }
+      ],
+      "mean_across_repeats": {
+        "average_precision": 0.5026218206604327,
+        "roc_auc": 0.744199183215653,
+        "brier_score": 0.1679119784404756,
+        "brier_skill_score": 0.146315327080244,
+        "log_loss": 0.5011883214178613
+      },
+      "outer_fold_ap_sd": 0.04189438177036057,
+      "train_validation_ap_gap_mean": 0.14118100985647727,
+      "family_selection_counts": {
+        "rf_regularized": 13,
+        "spline_logistic_combined": 2
+      },
+      "calibration_selection_counts": {
+        "native": 1,
+        "sigmoid": 14
+      }
+    },
+    "uncertainty": "Repeated predictions share respondents. Bootstrap intervals in private summary condition on fitted predictions; no independent validation."
+  },
+  "historical_v1_holdout": {
+    "source_phase": "v1 historical notebook evaluation; different uncalibrated RF artifact",
+    "n": 893,
+    "average_precision": 0.4795,
+    "roc_auc": 0.7346,
+    "brier_score": 0.1715,
+    "log_loss": 0.5119,
+    "interpretation": "Archived v1 result only. Do not combine with v2 nested CV or treat as an independent evaluation of the final v2 artifact."
+  },
+  "calibration": {
+    "source_phase": "v2 Phase 04",
+    "mean_within_repeat_pooled": {
+      "dummy": {
+        "isotonic": {
+          "average_precision": 0.26894867954638735,
+          "brier_score": 0.19669096126147434,
+          "log_loss": 0.5823741464772265
+        },
+        "native": {
+          "average_precision": 0.26894867954638735,
+          "brier_score": 0.19669096126147434,
+          "log_loss": 0.5823741464772265
+        },
+        "sigmoid": {
+          "average_precision": 0.26894867954638735,
+          "brier_score": 0.19669096219186166,
+          "log_loss": 0.5823741488600686
+        }
+      },
+      "ebm_additive": {
+        "isotonic": {
+          "average_precision": 0.4589206382005373,
+          "brier_score": 0.17290105218984783,
+          "log_loss": 0.5255280977498126
+        },
+        "native": {
+          "average_precision": 0.47133012232423593,
+          "brier_score": 0.1723722068398026,
+          "log_loss": 0.5160137287154133
+        },
+        "sigmoid": {
+          "average_precision": 0.47026920212511597,
+          "brier_score": 0.17226990607699907,
+          "log_loss": 0.5156172677096345
+        }
+      },
+      "rf_regularized": {
+        "isotonic": {
+          "average_precision": 0.4994814638153329,
+          "brier_score": 0.16738089593771957,
+          "log_loss": 0.5162545736088165
+        },
+        "native": {
+          "average_precision": 0.510750602029588,
+          "brier_score": 0.16794328975320041,
+          "log_loss": 0.5012728308762089
+        },
+        "sigmoid": {
+          "average_precision": 0.5093203004310726,
+          "brier_score": 0.16729646179616084,
+          "log_loss": 0.49930384295500896
+        }
+      },
+      "spline_logistic": {
+        "isotonic": {
+          "average_precision": 0.45703476737671195,
+          "brier_score": 0.17325302213907365,
+          "log_loss": 0.5347266075513163
+        },
+        "native": {
+          "average_precision": 0.46636847617645233,
+          "brier_score": 0.1729553455077442,
+          "log_loss": 0.5180394671604057
+        },
+        "sigmoid": {
+          "average_precision": 0.46671199422878235,
+          "brier_score": 0.17297833139891927,
+          "log_loss": 0.5181498274859123
+        }
+      },
+      "spline_logistic_combined": {
+        "isotonic": {
+          "average_precision": 0.46915020742069974,
+          "brier_score": 0.17084493399864917,
+          "log_loss": 0.5174334165700566
+        },
+        "native": {
+          "average_precision": 0.4835790155885366,
+          "brier_score": 0.17036780451419378,
+          "log_loss": 0.5080828057367874
+        },
+        "sigmoid": {
+          "average_precision": 0.4829156097329126,
+          "brier_score": 0.17036228493780634,
+          "log_loss": 0.5079772342802306
+        }
+      },
+      "xgboost": {
+        "isotonic": {
+          "average_precision": 0.4767767646072821,
+          "brier_score": 0.1705686605019341,
+          "log_loss": 0.5189126204302724
+        },
+        "native": {
+          "average_precision": 0.4924065647344718,
+          "brier_score": 0.1693221364913192,
+          "log_loss": 0.5062031851599381
+        },
+        "sigmoid": {
+          "average_precision": 0.4912060019499503,
+          "brier_score": 0.16931835803736103,
+          "log_loss": 0.5059353960576051
+        }
+      }
+    },
+    "reliability_note": "Probability quality and ranking are reported separately; no clinical calibration claim."
+  },
+  "learning_curve": {
+    "source_phase": "v2 Phase 04",
+    "candidate": "rf_regularized",
+    "fold_identity": "bb2349a302636fef4f63be3fa045e5a10a63b88b3e1718ca07c9843ff25a1c5e",
+    "rows": [
+      {
+        "fraction": 0.4,
+        "n_train": 761,
+        "train_ap": 0.7709281633742631,
+        "validation_ap": 0.47749427404275446
+      },
+      {
+        "fraction": 0.7,
+        "n_train": 1332,
+        "train_ap": 0.7295680171016288,
+        "validation_ap": 0.5114454607048671
+      },
+      {
+        "fraction": 1.0,
+        "n_train": 1904,
+        "train_ap": 0.7125092289266609,
+        "validation_ap": 0.5127266892221147
+      }
+    ],
+    "scope": "first outer-training partition only; first inner validation partition",
+    "interpretation": "One training-side split; no absolute performance ceiling can be inferred."
+  },
+  "regularization_context": {
+    "source_phase": "historical v1 development CV; contextual only, not part of v2 repeated nested CV",
+    "rf_sweep": [
+      {
+        "config": "rf_depth4_leaf15",
+        "train_pr_auc": 0.5235,
+        "val_pr_auc": 0.4827,
+        "pr_auc_gap": 0.0408,
+        "val_roc_auc": 0.7253
+      },
+      {
+        "config": "rf_depth6_leaf10",
+        "train_pr_auc": 0.5898,
+        "val_pr_auc": 0.5038,
+        "pr_auc_gap": 0.086,
+        "val_roc_auc": 0.7362
+      },
+      {
+        "config": "rf_depth8_leaf5",
+        "train_pr_auc": 0.6831,
+        "val_pr_auc": 0.5102,
+        "pr_auc_gap": 0.1729,
+        "val_roc_auc": 0.7442
+      },
+      {
+        "config": "rf_depth12_leaf2",
+        "train_pr_auc": 0.9112,
+        "val_pr_auc": 0.5149,
+        "pr_auc_gap": 0.3963,
+        "val_roc_auc": 0.7498
+      },
+      {
+        "config": "rf_unconstrained",
+        "train_pr_auc": 1.0,
+        "val_pr_auc": 0.4863,
+        "pr_auc_gap": 0.5137,
+        "val_roc_auc": 0.7398
+      }
+    ]
+  },
+  "explainability": {
+    "source_phase": "v2 Phase 05A",
+    "rf_permutation": {
+      "scope": "Phase 04 RF candidate only; 15 held-out outer folds, 3 permutations each; native base-model probabilities",
+      "rows": [
+        {
+          "feature": "group_social",
+          "source_columns": [
+            "Relationship_status",
+            "Marital_status",
+            "Living_style",
+            "friend_circle"
+          ],
+          "ap_drop_mean": 0.1994892881204105,
+          "ap_drop_fold_sd": 0.03806969452811965,
+          "ap_drop_by_repeat": [
+            0.18572678192184144,
+            0.21308040870994696,
+            0.19966067372944318
+          ],
+          "brier_increase_mean": 0.04283817519541222,
+          "top_three_repeats": null
+        },
+        {
+          "feature": "group_relationship_marital",
+          "source_columns": [
+            "Relationship_status",
+            "Marital_status"
+          ],
+          "ap_drop_mean": 0.15886753856292848,
+          "ap_drop_fold_sd": 0.026260369575761486,
+          "ap_drop_by_repeat": [
+            0.15976281605487586,
+            0.15924959861907498,
+            0.1575902010148346
+          ],
+          "brier_increase_mean": 0.03747832909928002,
+          "top_three_repeats": null
+        },
+        {
+          "feature": "Relationship_status",
+          "source_columns": [
+            "Relationship_status"
+          ],
+          "ap_drop_mean": 0.1404710933004583,
+          "ap_drop_fold_sd": 0.021445317814315308,
+          "ap_drop_by_repeat": [
+            0.14186810809629968,
+            0.13695837759563384,
+            0.14258679420944131
+          ],
+          "brier_increase_mean": 0.032869177008225475,
+          "top_three_repeats": 3
+        },
+        {
+          "feature": "group_academic",
+          "source_columns": [
+            "Current_semester",
+            "CGPA"
+          ],
+          "ap_drop_mean": 0.06832968972538643,
+          "ap_drop_fold_sd": 0.01728241580932301,
+          "ap_drop_by_repeat": [
+            0.05806884453510712,
+            0.07089931242314777,
+            0.07602091221790437
+          ],
+          "brier_increase_mean": 0.007103976623748317,
+          "top_three_repeats": null
+        },
+        {
+          "feature": "group_economic",
+          "source_columns": [
+            "Family_background",
+            "Cost_without_study"
+          ],
+          "ap_drop_mean": 0.06213447439882913,
+          "ap_drop_fold_sd": 0.019712536771467882,
+          "ap_drop_by_repeat": [
+            0.06282007055989576,
+            0.05399943110980986,
+            0.06958392152678172
+          ],
+          "brier_increase_mean": 0.009132878848529263,
+          "top_three_repeats": null
+        },
+        {
+          "feature": "CGPA",
+          "source_columns": [
+            "CGPA"
+          ],
+          "ap_drop_mean": 0.056093099564183714,
+          "ap_drop_fold_sd": 0.015458390901188609,
+          "ap_drop_by_repeat": [
+            0.05421542519815688,
+            0.057937211142775925,
+            0.05612666235161835
+          ],
+          "brier_increase_mean": 0.00603105644534382,
+          "top_three_repeats": 3
+        },
+        {
+          "feature": "friend_circle",
+          "source_columns": [
+            "friend_circle"
+          ],
+          "ap_drop_mean": 0.053814755428866046,
+          "ap_drop_fold_sd": 0.018125611229370366,
+          "ap_drop_by_repeat": [
+            0.05438541912362724,
+            0.05996326971198979,
+            0.047095577450981106
+          ],
+          "brier_increase_mean": 0.005398786529879023,
+          "top_three_repeats": 3
+        },
+        {
+          "feature": "Cost_without_study",
+          "source_columns": [
+            "Cost_without_study"
+          ],
+          "ap_drop_mean": 0.048535528441198135,
+          "ap_drop_fold_sd": 0.020575823907170755,
+          "ap_drop_by_repeat": [
+            0.05110171938640166,
+            0.05009179513357231,
+            0.04441307080362045
+          ],
+          "brier_increase_mean": 0.00661525966787429,
+          "top_three_repeats": 0
+        },
+        {
+          "feature": "Marital_status",
+          "source_columns": [
+            "Marital_status"
+          ],
+          "ap_drop_mean": 0.036007689007106346,
+          "ap_drop_fold_sd": 0.014574630936712175,
+          "ap_drop_by_repeat": [
+            0.033073228514116884,
+            0.03666447142454375,
+            0.03828536708265842
+          ],
+          "brier_increase_mean": 0.0046675422187263255,
+          "top_three_repeats": 0
+        },
+        {
+          "feature": "group_demographic",
+          "source_columns": [
+            "Gender",
+            "Age"
+          ],
+          "ap_drop_mean": 0.030954424436810683,
+          "ap_drop_fold_sd": 0.01073803479857023,
+          "ap_drop_by_repeat": [
+            0.02856301964583683,
+            0.02658336342561376,
+            0.037716890238981456
+          ],
+          "brier_increase_mean": 0.006198369505142693,
+          "top_three_repeats": null
+        },
+        {
+          "feature": "Family_background",
+          "source_columns": [
+            "Family_background"
+          ],
+          "ap_drop_mean": 0.025209082462888548,
+          "ap_drop_fold_sd": 0.01046710974403849,
+          "ap_drop_by_repeat": [
+            0.024679779898233747,
+            0.02293795178963268,
+            0.028009515700799213
+          ],
+          "brier_increase_mean": 0.003599584407690312,
+          "top_three_repeats": 0
+        },
+        {
+          "feature": "Current_semester",
+          "source_columns": [
+            "Current_semester"
+          ],
+          "ap_drop_mean": 0.017310662874647664,
+          "ap_drop_fold_sd": 0.007365261797835008,
+          "ap_drop_by_repeat": [
+            0.017064176906856923,
+            0.0165447529571837,
+            0.01832305875990237
+          ],
+          "brier_increase_mean": 0.001228009583945758,
+          "top_three_repeats": 0
+        },
+        {
+          "feature": "Age",
+          "source_columns": [
+            "Age"
+          ],
+          "ap_drop_mean": 0.01610098450552135,
+          "ap_drop_fold_sd": 0.0074385699359633345,
+          "ap_drop_by_repeat": [
+            0.015417273464137515,
+            0.014349345151861148,
+            0.01853633490056538
+          ],
+          "brier_increase_mean": 0.0023591712802429683,
+          "top_three_repeats": 0
+        },
+        {
+          "feature": "Gender",
+          "source_columns": [
+            "Gender"
+          ],
+          "ap_drop_mean": 0.015822204744142192,
+          "ap_drop_fold_sd": 0.008555339768446905,
+          "ap_drop_by_repeat": [
+            0.012014786418110036,
+            0.016729327611848768,
+            0.01872250020246777
+          ],
+          "brier_increase_mean": 0.00398686246066697,
+          "top_three_repeats": 0
+        },
+        {
+          "feature": "Living_style",
+          "source_columns": [
+            "Living_style"
+          ],
+          "ap_drop_mean": 0.0080625394686042,
+          "ap_drop_fold_sd": 0.006278432107753964,
+          "ap_drop_by_repeat": [
+            0.005773811223335642,
+            0.008220328171067225,
+            0.010193479011409731
+          ],
+          "brier_increase_mean": 0.0012110004975077126,
+          "top_three_repeats": 0
+        }
+      ],
+      "single_feature_rank_by_repeat": {
+        "0": [
+          "Relationship_status",
+          "friend_circle",
+          "CGPA",
+          "Cost_without_study",
+          "Marital_status",
+          "Family_background",
+          "Current_semester",
+          "Age",
+          "Gender",
+          "Living_style"
+        ],
+        "1": [
+          "Relationship_status",
+          "friend_circle",
+          "CGPA",
+          "Cost_without_study",
+          "Marital_status",
+          "Family_background",
+          "Gender",
+          "Current_semester",
+          "Age",
+          "Living_style"
+        ],
+        "2": [
+          "Relationship_status",
+          "CGPA",
+          "friend_circle",
+          "Cost_without_study",
+          "Marital_status",
+          "Family_background",
+          "Gender",
+          "Age",
+          "Current_semester",
+          "Living_style"
+        ]
+      },
+      "interpretation": "Permuting correlated predictors can redistribute importance. Grouped permutations jointly shuffle source columns and measure reliance on their combined information, not causal effects."
+    },
+    "ebm_reference": {
+      "scope": "First Phase 04 outer fold EBM candidate; held-out validation term contributions on model log-odds scale",
+      "fold_identity": "bb2349a302636fef4f63be3fa045e5a10a63b88b3e1718ca07c9843ff25a1c5e",
+      "validation_n": 715,
+      "terms": [
+        {
+          "term": "Relationship_status",
+          "mean_abs_log_odds_contribution": 0.684150313350082,
+          "p10": -0.9310344292177802,
+          "p90": 0.5375467366642677
+        },
+        {
+          "term": "Cost_without_study",
+          "mean_abs_log_odds_contribution": 0.34889229620713014,
+          "p10": -0.39787674405228013,
+          "p90": 0.40480877371877566
+        },
+        {
+          "term": "Gender",
+          "mean_abs_log_odds_contribution": 0.2533008316061497,
+          "p10": -0.28056805855725653,
+          "p90": 0.2324296208534507
+        },
+        {
+          "term": "Marital_status",
+          "mean_abs_log_odds_contribution": 0.17619850416483407,
+          "p10": -0.5175238269638034,
+          "p90": 0.10947454124669195
+        },
+        {
+          "term": "CGPA",
+          "mean_abs_log_odds_contribution": 0.15750638191989158,
+          "p10": -0.21998265024163158,
+          "p90": 0.39123278796644606
+        },
+        {
+          "term": "Family_background",
+          "mean_abs_log_odds_contribution": 0.1464372970690235,
+          "p10": -0.4824192373614461,
+          "p90": 0.2189430350036559
+        },
+        {
+          "term": "friend_circle",
+          "mean_abs_log_odds_contribution": 0.14535949407238577,
+          "p10": -0.09431454997736657,
+          "p90": 0.2587160591122257
+        },
+        {
+          "term": "Living_style",
+          "mean_abs_log_odds_contribution": 0.05157435596687483,
+          "p10": -0.05678467829394991,
+          "p90": 0.04710836540081047
+        },
+        {
+          "term": "Age",
+          "mean_abs_log_odds_contribution": 0.04502497042250522,
+          "p10": -0.049313848535725915,
+          "p90": 0.12262574766581316
+        },
+        {
+          "term": "Current_semester",
+          "mean_abs_log_odds_contribution": 0.009852136980438029,
+          "p10": -0.012354664466654931,
+          "p90": 0.01268128889669908
+        }
+      ],
+      "representative_functions": [
+        {
+          "term": "Relationship_status",
+          "representative_points": [
+            {
+              "level_or_interval": "Complicated",
+              "centered_log_odds_effect": -0.7863047917954493
+            },
+            {
+              "level_or_interval": "In a Relationship",
+              "centered_log_odds_effect": -0.9310344292177802
+            },
+            {
+              "level_or_interval": "Single",
+              "centered_log_odds_effect": 0.5375467366642677
+            }
+          ],
+          "sampling_note": "All categories or up to seven evenly spaced fitted bins; omitted bins are not interpolated."
+        },
+        {
+          "term": "Cost_without_study",
+          "representative_points": [
+            {
+              "level_or_interval": "[0.0, 1515.0)",
+              "centered_log_odds_effect": -0.406510853412728
+            },
+            {
+              "level_or_interval": "[5038.5, 5324.5)",
+              "centered_log_odds_effect": -0.3910226979848105
+            },
+            {
+              "level_or_interval": "[7511.5, 7791.0)",
+              "centered_log_odds_effect": -0.2798243543895247
+            },
+            {
+              "level_or_interval": "[9898.5, 10005.0)",
+              "centered_log_odds_effect": -0.2258174199180324
+            },
+            {
+              "level_or_interval": "[13284.0, 13516.0)",
+              "centered_log_odds_effect": 0.3678773069878237
+            },
+            {
+              "level_or_interval": "[17669.5, 18029.0)",
+              "centered_log_odds_effect": 0.4074524180255523
+            },
+            {
+              "level_or_interval": "[28824.5, 32000.0)",
+              "centered_log_odds_effect": 0.39842746289595143
+            }
+          ],
+          "sampling_note": "All categories or up to seven evenly spaced fitted bins; omitted bins are not interpolated."
+        },
+        {
+          "term": "Gender",
+          "representative_points": [
+            {
+              "level_or_interval": "Female",
+              "centered_log_odds_effect": 0.2324296208534507
+            },
+            {
+              "level_or_interval": "Male",
+              "centered_log_odds_effect": -0.28056805855725653
+            }
+          ],
+          "sampling_note": "All categories or up to seven evenly spaced fitted bins; omitted bins are not interpolated."
+        },
+        {
+          "term": "Marital_status",
+          "representative_points": [
+            {
+              "level_or_interval": "Married",
+              "centered_log_odds_effect": -0.5175238269638034
+            },
+            {
+              "level_or_interval": "Separated",
+              "centered_log_odds_effect": -0.16356612827946077
+            },
+            {
+              "level_or_interval": "Unmarried",
+              "centered_log_odds_effect": 0.10947454124669195
+            }
+          ],
+          "sampling_note": "All categories or up to seven evenly spaced fitted bins; omitted bins are not interpolated."
+        },
+        {
+          "term": "CGPA",
+          "representative_points": [
+            {
+              "level_or_interval": "[2.25, 2.505)",
+              "centered_log_odds_effect": 0.1830292736426557
+            },
+            {
+              "level_or_interval": "[2.9450000000000003, 2.995)",
+              "centered_log_odds_effect": 0.39123278796644606
+            },
+            {
+              "level_or_interval": "[3.225, 3.245)",
+              "centered_log_odds_effect": 0.07690529238988025
+            },
+            {
+              "level_or_interval": "[3.425, 3.4450000000000003)",
+              "centered_log_odds_effect": 0.031532897557311756
+            },
+            {
+              "level_or_interval": "[3.5949999999999998, 3.605)",
+              "centered_log_odds_effect": -0.12107207287189331
+            },
+            {
+              "level_or_interval": "[3.775, 3.785)",
+              "centered_log_odds_effect": -0.21998265024163158
+            },
+            {
+              "level_or_interval": "[3.995, 4.0)",
+              "centered_log_odds_effect": -0.1771365505337608
+            }
+          ],
+          "sampling_note": "All categories or up to seven evenly spaced fitted bins; omitted bins are not interpolated."
+        }
+      ],
+      "interpretation": "These additive functions describe one fitted EBM, not the selected RF, calibrated probability, or a causal effect."
+    }
+  },
+  "subgroup_limitations": {
+    "source_phase": "v2 Phase 04 complete procedure; first repeat for public aggregate table",
+    "rows": [
+      {
+        "group_feature": "Gender",
+        "group": "Female",
+        "n": 1967,
+        "positive_n": 519,
+        "negative_n": 1448,
+        "prevalence": 0.26385358413828164,
+        "observed_rate_ci_95": [
+          0.24485097809489803,
+          0.28377675812296493
+        ],
+        "mean_predicted_probability": 0.2569430507174776,
+        "brier_score": 0.16810950994659404,
+        "average_precision": 0.4816475696168433,
+        "roc_auc": 0.7376262787553626,
+        "sensitivity": 0.22736030828516376,
+        "sensitivity_ci_95": [
+          0.19338165984401673,
+          0.265345273099812
+        ],
+        "specificity": 0.9406077348066298,
+        "specificity_ci_95": [
+          0.9272282783996836,
+          0.9516555640802474
+        ],
+        "false_negative": 401,
+        "false_positive": 86
+      },
+      {
+        "group_feature": "Gender",
+        "group": "Male",
+        "n": 1604,
+        "positive_n": 442,
+        "negative_n": 1162,
+        "prevalence": 0.27556109725685785,
+        "observed_rate_ci_95": [
+          0.2542515657304647,
+          0.29794308875487285
+        ],
+        "mean_predicted_probability": 0.28570852858855994,
+        "brier_score": 0.17191416386198735,
+        "average_precision": 0.48604570666472713,
+        "roc_auc": 0.7413026378299236,
+        "sensitivity": 0.18552036199095023,
+        "sensitivity_ci_95": [
+          0.15204612057681055,
+          0.22441384181577534
+        ],
+        "specificity": 0.9457831325301205,
+        "specificity_ci_95": [
+          0.9312331004360072,
+          0.9573954452051513
+        ],
+        "false_negative": 360,
+        "false_positive": 63
+      },
+      {
+        "group_feature": "Relationship_status",
+        "group": "Complicated",
+        "n": 165,
+        "positive_n": 23,
+        "negative_n": 142,
+        "prevalence": 0.1393939393939394,
+        "observed_rate_ci_95": [
+          0.0947145491556401,
+          0.20048225362503624
+        ],
+        "mean_predicted_probability": 0.15424473300455083,
+        "brier_score": 0.1172124432576003,
+        "average_precision": 0.2743431295378558,
+        "roc_auc": 0.6200244947948561,
+        "sensitivity": 0.0,
+        "sensitivity_ci_95": [
+          0.0,
+          0.1431166184504269
+        ],
+        "specificity": 1.0,
+        "specificity_ci_95": [
+          0.9736600356869918,
+          1.0
+        ],
+        "false_negative": 23,
+        "false_positive": 0
+      },
+      {
+        "group_feature": "Relationship_status",
+        "group": "In a Relationship",
+        "n": 1173,
+        "positive_n": 134,
+        "negative_n": 1039,
+        "prevalence": 0.11423699914748509,
+        "observed_rate_ci_95": [
+          0.09727860880881112,
+          0.133713813138241
+        ],
+        "mean_predicted_probability": 0.10789480509090413,
+        "brier_score": 0.09302665344524176,
+        "average_precision": 0.25997352764308207,
+        "roc_auc": 0.7553402381739043,
+        "sensitivity": 0.014925373134328358,
+        "sensitivity_ci_95": [
+          0.004102664369221725,
+          0.05278485617635226
+        ],
+        "specificity": 0.9990375360923965,
+        "specificity_ci_95": [
+          0.9945684356088259,
+          0.9998300812785831
+        ],
+        "false_negative": 132,
+        "false_positive": 1
+      },
+      {
+        "group_feature": "Relationship_status",
+        "group": "Single",
+        "n": 2233,
+        "positive_n": 804,
+        "negative_n": 1429,
+        "prevalence": 0.3600537393640842,
+        "observed_rate_ci_95": [
+          0.3404002840168914,
+          0.38018787052781555
+        ],
+        "mean_predicted_probability": 0.363489687998185,
+        "brier_score": 0.21404451736265362,
+        "average_precision": 0.5080776861030151,
+        "roc_auc": 0.6614643716337834,
+        "sensitivity": 0.2462686567164179,
+        "sensitivity_ci_95": [
+          0.21774104029235855,
+          0.27720936669020957
+        ],
+        "specificity": 0.8964310706787963,
+        "specificity_ci_95": [
+          0.8795555571041165,
+          0.9111809148378107
+        ],
+        "false_negative": 606,
+        "false_positive": 148
+      },
+      {
+        "group_feature": "Marital_status",
+        "group": "Married",
+        "n": 580,
+        "positive_n": 68,
+        "negative_n": 512,
+        "prevalence": 0.11724137931034483,
+        "observed_rate_ci_95": [
+          0.09354325978421633,
+          0.1459763164773958
+        ],
+        "mean_predicted_probability": 0.11698403093357335,
+        "brier_score": 0.09352132607011596,
+        "average_precision": 0.3127853331599636,
+        "roc_auc": 0.7637293198529411,
+        "sensitivity": 0.029411764705882353,
+        "sensitivity_ci_95": [
+          0.00810317954312989,
+          0.10104631365223066
+        ],
+        "specificity": 0.998046875,
+        "specificity_ci_95": [
+          0.9890207217875779,
+          0.9996551422384565
+        ],
+        "false_negative": 66,
+        "false_positive": 1
+      },
+      {
+        "group_feature": "Marital_status",
+        "group": "Unmarried",
+        "n": 2894,
+        "positive_n": 874,
+        "negative_n": 2020,
+        "prevalence": 0.3020041465100207,
+        "observed_rate_ci_95": [
+          0.28554812023884263,
+          0.3189851103450085
+        ],
+        "mean_predicted_probability": 0.3024027534059975,
+        "brier_score": 0.18564215086230684,
+        "average_precision": 0.4950060196639296,
+        "roc_auc": 0.7154615175476359,
+        "sensitivity": 0.2242562929061785,
+        "sensitivity_ci_95": [
+          0.19784532424945475,
+          0.2530805859399247
+        ],
+        "specificity": 0.9292079207920793,
+        "specificity_ci_95": [
+          0.9171895817384765,
+          0.9395968984685321
+        ],
+        "false_negative": 678,
+        "false_positive": 143
+      },
+      {
+        "group_feature": "Family_background",
+        "group": "Lower Middle class",
+        "n": 911,
+        "positive_n": 271,
+        "negative_n": 640,
+        "prevalence": 0.29747530186608123,
+        "observed_rate_ci_95": [
+          0.26869034476958653,
+          0.32796107888181725
+        ],
+        "mean_predicted_probability": 0.2886183694435881,
+        "brier_score": 0.19037000996514553,
+        "average_precision": 0.47665084346380415,
+        "roc_auc": 0.6863872232472326,
+        "sensitivity": 0.11439114391143912,
+        "sensitivity_ci_95": [
+          0.08176764827877445,
+          0.15779394880781697
+        ],
+        "specificity": 0.975,
+        "specificity_ci_95": [
+          0.9597778453354375,
+          0.984554011009533
+        ],
+        "false_negative": 240,
+        "false_positive": 16
+      },
+      {
+        "group_feature": "Family_background",
+        "group": "Middle class",
+        "n": 2110,
+        "positive_n": 595,
+        "negative_n": 1515,
+        "prevalence": 0.28199052132701424,
+        "observed_rate_ci_95": [
+          0.2632006012308011,
+          0.30157281346356996
+        ],
+        "mean_predicted_probability": 0.2859570965196217,
+        "brier_score": 0.1694042443303108,
+        "average_precision": 0.5080111431422547,
+        "roc_auc": 0.7600388274121529,
+        "sensitivity": 0.27563025210084036,
+        "sensitivity_ci_95": [
+          0.2412527505936714,
+          0.31288633569169305
+        ],
+        "specificity": 0.9161716171617161,
+        "specificity_ci_95": [
+          0.9011421342923557,
+          0.9290959347810975
+        ],
+        "false_negative": 431,
+        "false_positive": 127
+      },
+      {
+        "group_feature": "Family_background",
+        "group": "Rich class",
+        "n": 550,
+        "positive_n": 95,
+        "negative_n": 455,
+        "prevalence": 0.17272727272727273,
+        "observed_rate_ci_95": [
+          0.14343366914670735,
+          0.20656082067253567
+        ],
+        "mean_predicted_probability": 0.17705936799603286,
+        "brier_score": 0.1373667096079542,
+        "average_precision": 0.30133269465640883,
+        "roc_auc": 0.6715558126084442,
+        "sensitivity": 0.05263157894736842,
+        "sensitivity_ci_95": [
+          0.022688113049149534,
+          0.1173488611703789
+        ],
+        "specificity": 0.9868131868131869,
+        "specificity_ci_95": [
+          0.971532364425139,
+          0.9939427282977167
+        ],
+        "false_negative": 90,
+        "false_positive": 6
+      },
+      {
+        "group_feature": "Living_style",
+        "group": "Bachelor",
+        "n": 1946,
+        "positive_n": 556,
+        "negative_n": 1390,
+        "prevalence": 0.2857142857142857,
+        "observed_rate_ci_95": [
+          0.26608035142332004,
+          0.30619256531708966
+        ],
+        "mean_predicted_probability": 0.2871006630708465,
+        "brier_score": 0.17935378658577225,
+        "average_precision": 0.4923525648745422,
+        "roc_auc": 0.7186985663267946,
+        "sensitivity": 0.19424460431654678,
+        "sensitivity_ci_95": [
+          0.16350436722385311,
+          0.22918083919831886
+        ],
+        "specificity": 0.9410071942446043,
+        "specificity_ci_95": [
+          0.9273631159426377,
+          0.9522204207942435
+        ],
+        "false_negative": 448,
+        "false_positive": 82
+      },
+      {
+        "group_feature": "Living_style",
+        "group": "Family",
+        "n": 1625,
+        "positive_n": 405,
+        "negative_n": 1220,
+        "prevalence": 0.24923076923076923,
+        "observed_rate_ci_95": [
+          0.22880692218766993,
+          0.2708374443118957
+        ],
+        "mean_predicted_probability": 0.24922188940397613,
+        "brier_score": 0.1583995422791787,
+        "average_precision": 0.4730268586206575,
+        "roc_auc": 0.7609330095122444,
+        "sensitivity": 0.2271604938271605,
+        "sensitivity_ci_95": [
+          0.18902870330155333,
+          0.2704194636297653
+        ],
+        "specificity": 0.9450819672131148,
+        "specificity_ci_95": [
+          0.9308449576499049,
+          0.9565248827593917
+        ],
+        "false_negative": 313,
+        "false_positive": 67
+      },
+      {
+        "group_feature": "friend_circle",
+        "group": "No",
+        "n": 985,
+        "positive_n": 344,
+        "negative_n": 641,
+        "prevalence": 0.349238578680203,
+        "observed_rate_ci_95": [
+          0.3201047842882925,
+          0.3795437313046861
+        ],
+        "mean_predicted_probability": 0.3473042708444575,
+        "brier_score": 0.19690008743362572,
+        "average_precision": 0.5639430724677338,
+        "roc_auc": 0.7199053078402207,
+        "sensitivity": 0.40988372093023256,
+        "sensitivity_ci_95": [
+          0.3591853060069725,
+          0.462572571244917
+        ],
+        "specificity": 0.8642745709828393,
+        "specificity_ci_95": [
+          0.8355806621603812,
+          0.8886283563696371
+        ],
+        "false_negative": 203,
+        "false_positive": 87
+      },
+      {
+        "group_feature": "friend_circle",
+        "group": "Yes",
+        "n": 2586,
+        "positive_n": 617,
+        "negative_n": 1969,
+        "prevalence": 0.2385924207269915,
+        "observed_rate_ci_95": [
+          0.22256029775903105,
+          0.25540002471737094
+        ],
+        "mean_predicted_probability": 0.24036688083354138,
+        "brier_score": 0.15950314724572962,
+        "average_precision": 0.42091708138608547,
+        "roc_auc": 0.7391776753619514,
+        "sensitivity": 0.09562398703403566,
+        "sensitivity_ci_95": [
+          0.0748590076534704,
+          0.12139312256369553
+        ],
+        "specificity": 0.968511934992382,
+        "specificity_ci_95": [
+          0.9598398776434854,
+          0.975359447041675
+        ],
+        "false_negative": 558,
+        "false_positive": 62
+      }
+    ],
+    "relationship_dependency": {
+      "rf_candidate_in_relationship_n": 1173,
+      "positive_n": 134,
+      "sensitivity_at_descriptive_0_5": 0,
+      "sensitivity_numerator": 0,
+      "sensitivity_denominator": 134,
+      "repeat_count_same_result": 3
+    },
+    "zero_positive_intersection": {
+      "group": "Male × In a Relationship",
+      "n": 214,
+      "positive_n": 0,
+      "within_group_ap": null,
+      "within_group_roc_auc": null,
+      "sensitivity": null,
+      "warning": "Observed zero positive labels in this development subgroup do not imply zero individual risk."
+    }
+  },
+  "descriptive_bands": {
+    "source_phase": "v2 Phase 04 complete procedure",
+    "boundaries": [
+      0.2,
+      0.35
+    ],
+    "repeats": [
+      {
+        "repeat": 0,
+        "rows": [
+          {
+            "band": "Below 0.20",
+            "n": 1290,
+            "fraction": 0.3612433492019042,
+            "positive_n": 135,
+            "observed_rate": 0.10465116279069768,
+            "observed_rate_ci_95": [
+              0.08910449488347874,
+              0.12254543869516399
+            ],
+            "mean_probability": 0.09341952945206262,
+            "calibration_discrepancy": 0.011231633338635055,
+            "relationship_composition": {
+              "Complicated": 125,
+              "In a Relationship": 981,
+              "Single": 184
+            },
+            "suppressed_relationship_cells": 0
+          },
+          {
+            "band": "0.20 to below 0.35",
+            "n": 1138,
+            "fraction": 0.31867824138896667,
+            "positive_n": 284,
+            "observed_rate": 0.24956063268892795,
+            "observed_rate_ci_95": [
+              0.22528804051286755,
+              0.2755183143477259
+            ],
+            "mean_probability": 0.27396746860271387,
+            "calibration_discrepancy": -0.024406835913785924,
+            "relationship_composition": {
+              "Complicated": 33,
+              "In a Relationship": 175,
+              "Single": 930
+            },
+            "suppressed_relationship_cells": 0
+          },
+          {
+            "band": "At or above 0.35",
+            "n": 1143,
+            "fraction": 0.32007840940912907,
+            "positive_n": 542,
+            "observed_rate": 0.4741907261592301,
+            "observed_rate_ci_95": [
+              0.44537776591521777,
+              0.5031765878307043
+            ],
+            "mean_probability": 0.46491451299586994,
+            "calibration_discrepancy": 0.009276213163360136,
+            "relationship_composition": {
+              "Single": 1119
+            },
+            "suppressed_relationship_cells": 2
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "rows": [
+          {
+            "band": "Below 0.20",
+            "n": 1302,
+            "fraction": 0.364603752450294,
+            "positive_n": 138,
+            "observed_rate": 0.10599078341013825,
+            "observed_rate_ci_95": [
+              0.09041384878949298,
+              0.12388587108110989
+            ],
+            "mean_probability": 0.0968369661060626,
+            "calibration_discrepancy": 0.009153817304075648,
+            "relationship_composition": {
+              "Complicated": 119,
+              "In a Relationship": 1011,
+              "Single": 172
+            },
+            "suppressed_relationship_cells": 0
+          },
+          {
+            "band": "0.20 to below 0.35",
+            "n": 1114,
+            "fraction": 0.3119574348921871,
+            "positive_n": 273,
+            "observed_rate": 0.24506283662477557,
+            "observed_rate_ci_95": [
+              0.22070911009086622,
+              0.2711687447533874
+            ],
+            "mean_probability": 0.27311202365762094,
+            "calibration_discrepancy": -0.02804918703284537,
+            "relationship_composition": {
+              "Complicated": 45,
+              "In a Relationship": 151,
+              "Single": 918
+            },
+            "suppressed_relationship_cells": 0
+          },
+          {
+            "band": "At or above 0.35",
+            "n": 1155,
+            "fraction": 0.3234388126575189,
+            "positive_n": 550,
+            "observed_rate": 0.47619047619047616,
+            "observed_rate_ci_95": [
+              0.4475143106081758,
+              0.5050244947811555
+            ],
+            "mean_probability": 0.46026005507690126,
+            "calibration_discrepancy": 0.0159304211135749,
+            "relationship_composition": {
+              "Single": 1143
+            },
+            "suppressed_relationship_cells": 2
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "rows": [
+          {
+            "band": "Below 0.20",
+            "n": 1331,
+            "fraction": 0.3727247269672361,
+            "positive_n": 155,
+            "observed_rate": 0.11645379413974455,
+            "observed_rate_ci_95": [
+              0.10031443952814935,
+              0.134800717217107
+            ],
+            "mean_probability": 0.0944141739710075,
+            "calibration_discrepancy": 0.022039620168737048,
+            "relationship_composition": {
+              "Complicated": 117,
+              "In a Relationship": 1004,
+              "Single": 210
+            },
+            "suppressed_relationship_cells": 0
+          },
+          {
+            "band": "0.20 to below 0.35",
+            "n": 1073,
+            "fraction": 0.3004760571268552,
+            "positive_n": 259,
+            "observed_rate": 0.2413793103448276,
+            "observed_rate_ci_95": [
+              0.21672679873214692,
+              0.2678769974405879
+            ],
+            "mean_probability": 0.2752329507543807,
+            "calibration_discrepancy": -0.033853640409553104,
+            "relationship_composition": {
+              "Complicated": 45,
+              "In a Relationship": 158,
+              "Single": 870
+            },
+            "suppressed_relationship_cells": 0
+          },
+          {
+            "band": "At or above 0.35",
+            "n": 1167,
+            "fraction": 0.3267992159059087,
+            "positive_n": 547,
+            "observed_rate": 0.46872322193658955,
+            "observed_rate_ci_95": [
+              0.4402420041696195,
+              0.49740967407422426
+            ],
+            "mean_probability": 0.46419855473967114,
+            "calibration_discrepancy": 0.004524667196918408,
+            "relationship_composition": {
+              "Single": 1153
+            },
+            "suppressed_relationship_cells": 2
+          }
+        ]
+      }
+    ],
+    "interpretation": "Descriptive score ranges only; positive labels occur below 0.20."
+  },
+  "clustering_context": {
+    "source_phase": "historical v1 unsupervised development analysis, not v2 predictive validation",
+    "selected_k": 3,
+    "k_diagnostics": [
+      {
+        "k": 2,
+        "silhouette_score": 0.1615,
+        "calinski_harabasz": 750.9,
+        "subsample_ari_mean": 0.9617
+      },
+      {
+        "k": 3,
+        "silhouette_score": 0.1573,
+        "calinski_harabasz": 665.9,
+        "subsample_ari_mean": 0.9403
+      },
+      {
+        "k": 4,
+        "silhouette_score": 0.1525,
+        "calinski_harabasz": 625.3,
+        "subsample_ari_mean": 0.9427
+      },
+      {
+        "k": 5,
+        "silhouette_score": 0.1446,
+        "calinski_harabasz": 564.5,
+        "subsample_ari_mean": 0.9567
+      },
+      {
+        "k": 6,
+        "silhouette_score": 0.1387,
+        "calinski_harabasz": 516.7,
+        "subsample_ari_mean": 0.7348
+      },
+      {
+        "k": 7,
+        "silhouette_score": 0.1358,
+        "calinski_harabasz": 483.1,
+        "subsample_ari_mean": 0.8174
+      },
+      {
+        "k": 8,
+        "silhouette_score": 0.1346,
+        "calinski_harabasz": 453.4,
+        "subsample_ari_mean": 0.6742
+      }
+    ],
+    "clusters": [
+      {
+        "cluster": 0,
+        "n": 1218,
+        "yes_count": 265,
+        "yes_rate_percent": 21.8,
+        "wilson_95_percent": "19.5-24.2"
+      },
+      {
+        "cluster": 1,
+        "n": 922,
+        "yes_count": 297,
+        "yes_rate_percent": 32.2,
+        "wilson_95_percent": "29.3-35.3"
+      },
+      {
+        "cluster": 2,
+        "n": 1431,
+        "yes_count": 399,
+        "yes_rate_percent": 27.9,
+        "wilson_95_percent": "25.6-30.3"
+      }
+    ],
+    "interpretation": "Subsample ARI measures partition stability; silhouette near 0.16 indicates weak separation. Outcome rates are post-hoc overlays, not evidence that clustering improves prediction."
+  },
+  "final_research_model": {
+    "source_phase": "v2 Phase 04 full-development fit",
+    "family": "rf_regularized",
+    "calibration": "sigmoid",
+    "parameters": {
+      "ccp_alpha": 0.0,
+      "max_depth": 8,
+      "max_features": "sqrt",
+      "max_samples": 0.8,
+      "min_samples_leaf": 5,
+      "min_samples_split": 10,
+      "n_estimators": 150
+    },
+    "training_n": 3571,
+    "model_artifact_sha256": "e04738173198b0bcf4166f00812c11f37edc5ffb0fb34c310da0e777e47781bb",
+    "config_sha256": "26e5cb1705b6aaf283325a5713dedeeed1d1088f13a7f20519bb520d6710c5f4",
+    "split_registry_identity": "5398d1bcfc3896dceed8b765cfd9f8842a02707acfd989a3ab229e04a6d3ce49",
+    "evaluated_on_historical_holdout": false,
+    "performance_claim": "Use complete-procedure repeated nested CV results for internal procedure performance; final artifact itself has no independent evaluation."
+  },
+  "external_validation": {
+    "status": "not performed; no documented independent compatible dataset available",
+    "required": "Prospectively specified target population, source and label documentation, predictor timing, recruitment, compatibility, calibration, subgroup and shift audits before transport claims."
+  },
+  "intended_use": {
+    "allowed": "Educational research discussion of survey-label associations and model behavior",
+    "prohibited": [
+      "clinical diagnosis",
+      "individual screening",
+      "professional-assessment replacement",
+      "operational decisions",
+      "future-incidence prediction",
+      "causal inference"
+    ]
+  },
+  "sources": {
+    "v2_phase02_manifest": {
+      "path": "experiments/v2/phase02_full_5x3_001/manifest.json",
+      "sha256": "5eec199d4dfba9503db80e376979861d7182f6d26f4e67185d96f166b0ed311f"
+    },
+    "v2_phase03_manifest": {
+      "path": "experiments/v2/phase03_features_5x3_001/manifest.json",
+      "sha256": "59b96a10a223a2a1061b58faa7a24f941b9fed09fb9081588226d6f634dc6166"
+    },
+    "v2_phase04_manifest": {
+      "path": "experiments/v2/phase04_robustness_3x5x3_001/manifest.json",
+      "sha256": "3f5590741c12c960230ab59962b3d0e07b0929b2e0a2be4f8d0ca4b521b74584"
+    },
+    "v2_phase05_explainability": {
+      "path": "experiments/v2/phase05a_evidence_001/explainability.json",
+      "sha256": "76ecbd6bbd5c666d73b278d6bc247bd903f3b0df10c79c3787152ec3f2b44ea1"
+    },
+    "historical_eda": {
+      "path": "app/backend/data/eda_aggregates.json",
+      "sha256": "ba4bbcb27a2776b7c3b137015ebe7b7f942546edc6321547dae21bba48276d5b"
+    },
+    "historical_clustering": {
+      "path": "app/backend/data/model_observatory.json",
+      "sha256": "a95dedc3eabeb0b7cc797fb9cff47f143c623e24b856029ebca9aa30bf22f8e9"
+    },
+    "historical_split_manifest": {
+      "path": "data/processed/student_depression_split_manifest.json",
+      "sha256": "24c7b308f045f9effc946eaf89a1c67cc71c8d0bea4d993c04c226843b7c5a1e"
+    },
+    "v1_baseline_reference": {
+      "path": "configs/v1_baseline_reference.json",
+      "sha256": "006ca02bdc02968710d8e9e69d0d3f8e6c4205ebdf5a324467274cbba2b3fbf9"
+    }
+  }
+}

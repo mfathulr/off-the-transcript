@@ -1,0 +1,142 @@
+{
+  "baseline_commit": "23114cac106621f7798578999284e489ef93b76a",
+  "local_tag": "v1.0-phase01-baseline",
+  "historical_manifest_path": "data/processed/research_integrity_manifest.json",
+  "historical_manifest_sha256": "af8e0384ee84d7367f95340ef006d5e50ebc28bf48a9f3e9e4d784bb1e7702c9",
+  "files": [
+    {
+      "path": "notebooks/00_data_preparation.ipynb",
+      "historical_recorded_sha256": "ad34279bf46f624d3e82fc5fe593180bea8b67af055d33cfc722d969c39150a1",
+      "baseline_observed_sha256": "ad34279bf46f624d3e82fc5fe593180bea8b67af055d33cfc722d969c39150a1",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "notebooks/01_eda.ipynb",
+      "historical_recorded_sha256": "4b33539af19611be4d8e737861325f6e11fd37be561a2591b10af2eaa2148845",
+      "baseline_observed_sha256": "4b33539af19611be4d8e737861325f6e11fd37be561a2591b10af2eaa2148845",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "notebooks/02_baseline_benchmarking.ipynb",
+      "historical_recorded_sha256": "658a87221354b6ef9a3704dd928bf1b59c27247de1090ea42182df3a47af5c75",
+      "baseline_observed_sha256": "658a87221354b6ef9a3704dd928bf1b59c27247de1090ea42182df3a47af5c75",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "notebooks/03_model_tuning_and_evaluation.ipynb",
+      "historical_recorded_sha256": "ff2ec8a2e2a055b795c7199c1d4420e371e34a1aed01cc26583fd4475df66cc5",
+      "baseline_observed_sha256": "397e9f0b4c9bcea044f5ef87a1738eaff4bd1aeb04b4872224934e6633b0c702",
+      "historical_entry_matches_baseline": false
+    },
+    {
+      "path": "notebooks/04_explainability_and_error_analysis.ipynb",
+      "historical_recorded_sha256": "808007011f07c402b088aed20c1252c4bdb903388c295593c4bdf5c042a1657e",
+      "baseline_observed_sha256": "f3f52bcb9178494c85c5bb33ee5920cfc0f3e7375b47bc0a360953723b018961",
+      "historical_entry_matches_baseline": false
+    },
+    {
+      "path": "notebooks/05_student_clustering.ipynb",
+      "historical_recorded_sha256": "269b483a068ee182f2639cc493cd644ed7e71e5b420b570f11612431de6e3d32",
+      "baseline_observed_sha256": "269b483a068ee182f2639cc493cd644ed7e71e5b420b570f11612431de6e3d32",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "data/raw/Student_Depression_Dataset.csv",
+      "historical_recorded_sha256": "563cf3a1890312822244bd4a6f12c2d78318cb7036e063b3d0c97a358c690556",
+      "baseline_observed_sha256": "563cf3a1890312822244bd4a6f12c2d78318cb7036e063b3d0c97a358c690556",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "data/processed/frozen_oof_predictions.npz",
+      "historical_recorded_sha256": "484067f6c67d46e9efd7c227a6451e9218eebfd2691e27f0c5d47071f044493b",
+      "baseline_observed_sha256": "484067f6c67d46e9efd7c227a6451e9218eebfd2691e27f0c5d47071f044493b",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "models/frozen_rf_pipeline.joblib",
+      "historical_recorded_sha256": "32028b36b8ed43c5899e43c5b8d8d99a9a308616914a0cf999cb383d4fb0cf8d",
+      "baseline_observed_sha256": "32028b36b8ed43c5899e43c5b8d8d99a9a308616914a0cf999cb383d4fb0cf8d",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "data/processed/student_depression_split_manifest.json",
+      "historical_recorded_sha256": "24c7b308f045f9effc946eaf89a1c67cc71c8d0bea4d993c04c226843b7c5a1e",
+      "baseline_observed_sha256": "24c7b308f045f9effc946eaf89a1c67cc71c8d0bea4d993c04c226843b7c5a1e",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "data/processed/student_depression_test.csv",
+      "historical_recorded_sha256": "b4107f1908cad9f318a197dca74011b5af425c69ea08a561cc7a659ee9848bd3",
+      "baseline_observed_sha256": "b4107f1908cad9f318a197dca74011b5af425c69ea08a561cc7a659ee9848bd3",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "data/processed/student_depression_train.csv",
+      "historical_recorded_sha256": "d87a5ceb434cf6a23ac748201e6b69b1146349c79d944aeb9a488c1b20f6cfcc",
+      "baseline_observed_sha256": "d87a5ceb434cf6a23ac748201e6b69b1146349c79d944aeb9a488c1b20f6cfcc",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "src/__init__.py",
+      "historical_recorded_sha256": "a14b70230995c41cdaa38d002dedc5edcf0aa995cabb6163ef58acbf8af77263",
+      "baseline_observed_sha256": "a14b70230995c41cdaa38d002dedc5edcf0aa995cabb6163ef58acbf8af77263",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "src/utils.py",
+      "historical_recorded_sha256": "f39cea2c08acdd3edb8c01feff2fc25874fa89fbc3fc1f7433046d9c0b76b67f",
+      "baseline_observed_sha256": "ea75951caef656c216b4f9c411d9ede98354dfa4eb10560019d0bab8bfb5ee07",
+      "historical_entry_matches_baseline": false
+    },
+    {
+      "path": "app/backend/__init__.py",
+      "historical_recorded_sha256": "1b36264093651591f9c8a60153d13fb10f575320b05c6a4e74d6c8fd527ebea5",
+      "baseline_observed_sha256": "1b36264093651591f9c8a60153d13fb10f575320b05c6a4e74d6c8fd527ebea5",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "app/backend/data_access.py",
+      "historical_recorded_sha256": "f3d36c17df816e6d7302b8b70d94b874eb68ddd620b3025a9ba58027681e7e44",
+      "baseline_observed_sha256": "f009f131a21f4355a879661142f4472926624342148cf7d988ab4db9108cc6a1",
+      "historical_entry_matches_baseline": false
+    },
+    {
+      "path": "app/backend/main.py",
+      "historical_recorded_sha256": "51f11514cb0a4ed7ff6fd2f3858be70e7b04fe71676dddd57ff9c16b134985ff",
+      "baseline_observed_sha256": "be684e4487e5fe00dab38d193051c6478490b37a05b3e49481b46c8cb2786170",
+      "historical_entry_matches_baseline": false
+    },
+    {
+      "path": "app/backend/schemas.py",
+      "historical_recorded_sha256": "f4febd8049b858ab4398dff41f57f6b1da3cff6ebbfc6713efc5861e73378b6f",
+      "baseline_observed_sha256": "7582cac8642d1494b44857fc92c877b1b76bab778f70e3380506691dca9fdfda",
+      "historical_entry_matches_baseline": false
+    },
+    {
+      "path": "app/backend/data/eda_aggregates.json",
+      "historical_recorded_sha256": "ba4bbcb27a2776b7c3b137015ebe7b7f942546edc6321547dae21bba48276d5b",
+      "baseline_observed_sha256": "ba4bbcb27a2776b7c3b137015ebe7b7f942546edc6321547dae21bba48276d5b",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "app/backend/data/model_observatory.json",
+      "historical_recorded_sha256": "a95dedc3eabeb0b7cc797fb9cff47f143c623e24b856029ebca9aa30bf22f8e9",
+      "baseline_observed_sha256": "a95dedc3eabeb0b7cc797fb9cff47f143c623e24b856029ebca9aa30bf22f8e9",
+      "historical_entry_matches_baseline": true
+    },
+    {
+      "path": "app/backend/data/mock_analytics.py",
+      "historical_recorded_sha256": "093a24ce31f872965ee8b08c898f15c9b85b87f3cc329991ff3d0fb7f88c8d83",
+      "baseline_observed_sha256": "093a24ce31f872965ee8b08c898f15c9b85b87f3cc329991ff3d0fb7f88c8d83",
+      "historical_entry_matches_baseline": true
+    }
+  ],
+  "historical_discrepancies": [
+    "notebooks/03_model_tuning_and_evaluation.ipynb",
+    "notebooks/04_explainability_and_error_analysis.ipynb",
+    "src/utils.py",
+    "app/backend/data_access.py",
+    "app/backend/main.py",
+    "app/backend/schemas.py"
+  ]
+}

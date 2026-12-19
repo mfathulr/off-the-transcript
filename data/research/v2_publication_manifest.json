@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0.0-phase05a",
+  "files": {
+    "data/research/v2_observatory.json": "b38e1c6fc40a45b613526a0de88877e828aeb470ab62e30056064859e4f74351",
+    "data/research/v2_observatory.manifest.json": "ab51a0175ba30dc06e40fcfc87ee725b42bd546b16a53b0b160f4c336c3ff4d7",
+    "experiments/v2/phase05a_evidence_001/explainability.json": "76ecbd6bbd5c666d73b278d6bc247bd903f3b0df10c79c3787152ec3f2b44ea1",
+    "experiments/v2/phase05a_evidence_001/rf_heldout_permutation.png": "bd4a3ff80d5e26798c76aa7fe3c509c83988215b30e17b0c2fee65de6a7e3db3",
+    "notebooks/v2/00_data_preparation.ipynb": "00223acc173b1870f33727931b063655018fb6744f3695a8be9e81e525b8290a",
+    "notebooks/v2/01_eda.ipynb": "9eeee5729c3d4e1384d2623dd9044a25dbd556e3dfedb56e1c318aa7b1426e0f",
+    "notebooks/v2/02_baseline_benchmarking.ipynb": "41001ca660001cc1c5b00f9aa26d246aaa8aaebb134ea777f663c5fd3995b3fa",
+    "notebooks/v2/03_model_tuning_and_evaluation.ipynb": "cf64e6aee20af03491ed36c6ddc604684cac244e4dd7425c68f4f1b715d6f648",
+    "notebooks/v2/04_explainability_and_error_analysis.ipynb": "6046ec0648b6ef198b8f9e7a4d7ba1b9d9b125f4a59fb40c9a31307454958a1f",
+    "notebooks/v2/05_student_clustering.ipynb": "563c968899e24631e781a6e0a5e35ca4b878f731fc6576af02d319d49df4a367"
+  },
+  "source_code": {
+    "src/phase05/explain.py": "981930a0cc58fcf83c4a91899660632cbcfc681ea8abe553984002ad3f88a219",
+    "src/phase05/export.py": "2ae27892ff0c9ca88229d089e705dcc8801181411d30441bec07d707344546d2",
+    "src/phase05/notebook.py": "b350105c9a431bad96609eb200e010c78bdc73fe91d841d53365bf7b684f9994",
+    "scripts/run_phase05_explain.py": "78623abbdd2191d2466adc8bf337f8b24ad8667d7b53ea80e29abda791259504",
+    "scripts/build_phase05_notebooks.py": "5b9af127a2d4eadd67d085fe7750938d3fdf8a70df751083114831dc9a0a5291"
+  },
+  "baseline_files_verified": 21,
+  "final_model_sha256": "e04738173198b0bcf4166f00812c11f37edc5ffb0fb34c310da0e777e47781bb",
+  "holdout_evaluated_in_v2": false
+}

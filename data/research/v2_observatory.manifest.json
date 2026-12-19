@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.0.0-phase05a",
+  "export_path": "data/research/v2_observatory.json",
+  "export_sha256": "b38e1c6fc40a45b613526a0de88877e828aeb470ab62e30056064859e4f74351",
+  "source_hashes": {
+    "v2_phase02_manifest": {
+      "path": "experiments/v2/phase02_full_5x3_001/manifest.json",
+      "sha256": "5eec199d4dfba9503db80e376979861d7182f6d26f4e67185d96f166b0ed311f"
+    },
+    "v2_phase03_manifest": {
+      "path": "experiments/v2/phase03_features_5x3_001/manifest.json",
+      "sha256": "59b96a10a223a2a1061b58faa7a24f941b9fed09fb9081588226d6f634dc6166"
+    },
+    "v2_phase04_manifest": {
+      "path": "experiments/v2/phase04_robustness_3x5x3_001/manifest.json",
+      "sha256": "3f5590741c12c960230ab59962b3d0e07b0929b2e0a2be4f8d0ca4b521b74584"
+    },
+    "v2_phase05_explainability": {
+      "path": "experiments/v2/phase05a_evidence_001/explainability.json",
+      "sha256": "76ecbd6bbd5c666d73b278d6bc247bd903f3b0df10c79c3787152ec3f2b44ea1"
+    },
+    "historical_eda": {
+      "path": "app/backend/data/eda_aggregates.json",
+      "sha256": "ba4bbcb27a2776b7c3b137015ebe7b7f942546edc6321547dae21bba48276d5b"
+    },
+    "historical_clustering": {
+      "path": "app/backend/data/model_observatory.json",
+      "sha256": "a95dedc3eabeb0b7cc797fb9cff47f143c623e24b856029ebca9aa30bf22f8e9"
+    },
+    "historical_split_manifest": {
+      "path": "data/processed/student_depression_split_manifest.json",
+      "sha256": "24c7b308f045f9effc946eaf89a1c67cc71c8d0bea4d993c04c226843b7c5a1e"
+    },
+    "v1_baseline_reference": {
+      "path": "configs/v1_baseline_reference.json",
+      "sha256": "006ca02bdc02968710d8e9e69d0d3f8e6c4205ebdf5a324467274cbba2b3fbf9"
+    }
+  },
+  "builder_source_sha256": "2ae27892ff0c9ca88229d089e705dcc8801181411d30441bec07d707344546d2",
+  "model_artifact_sha256": "e04738173198b0bcf4166f00812c11f37edc5ffb0fb34c310da0e777e47781bb"
+}

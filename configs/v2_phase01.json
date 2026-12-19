@@ -1,0 +1,29 @@
+{
+  "experiment_version": "2.0.0-phase01",
+  "research_objective": "Estimate associations between approved student survey context predictors and the recorded Depression=Yes survey label; educational research only.",
+  "outcome": {"column": "Depression", "positive_label": "Yes", "clinical_diagnosis": false, "construction": "unverified survey label"},
+  "predictors": ["Gender", "Age", "Family_background", "Relationship_status", "Marital_status", "Living_style", "Current_semester", "CGPA", "friend_circle", "Cost_without_study"],
+  "excluded_predictors": {"Health_condition": "outcome timing and construction unresolved; severe leakage risk", "Home_division": "geography-specific portable baseline exclusion"},
+  "data": {"source_sha256": "563cf3a1890312822244bd4a6f12c2d78318cb7036e063b3d0c97a358c690556", "development_sha256": "d87a5ceb434cf6a23ac748201e6b69b1146349c79d944aeb9a488c1b20f6cfcc", "historical_holdout_sha256": "b4107f1908cad9f318a197dca74011b5af425c69ea08a561cc7a659ee9848bd3", "development_rows": 3571},
+  "seeds": {"outer": 43, "inner": 42, "estimator": 42, "crossfit": 44, "bootstrap": 45},
+  "cv": {"outer_folds": 5, "inner_folds": 3, "outer_repeats": 1, "strategy": "individual_stratified", "smoke_outer_folds": 2, "smoke_inner_folds": 2},
+  "candidate_registry": {
+    "dummy": {"family": "DummyClassifier", "search": {"strategy": ["prior"]}},
+    "logistic": {"family": "LogisticRegression", "search": {"C": [0.1, 1.0], "class_weight": [null]}},
+    "rf_regularized": {"family": "RandomForestClassifier", "search": {"n_estimators": [50], "max_depth": [4, 6], "min_samples_leaf": [10, 20], "max_features": ["sqrt"], "class_weight": [null]}}
+  },
+  "feature_registry": {"original": {}, "drop_relationship": {"drop_columns": ["Relationship_status"]}, "engineered": {"add_age_squared": true, "add_log_cost": true, "add_boundary_flags": true}, "eda_bridged": {"add_age_squared": true, "add_log_cost": true, "add_boundary_flags": true, "add_eda_interactions": true}},
+  "fixed_ablation_recipes": {
+    "rf_original_vs_eda_bridged": {"family": "RandomForestClassifier", "feature_configurations": ["original", "eda_bridged"], "parameters": {"n_estimators": 300, "min_samples_leaf": 3, "n_jobs": 1, "random_state": 42}},
+    "xgb_original_vs_eda_bridged": {"family": "XGBClassifier", "feature_configurations": ["original", "eda_bridged"], "parameters": {"n_estimators": 300, "max_depth": 3, "learning_rate": 0.05, "subsample": 0.8, "colsample_bytree": 0.8, "eval_metric": "logloss", "n_jobs": 1, "random_state": 42}}
+  },
+  "active_feature_configurations": ["original"],
+  "primary_metric": "average_precision",
+  "secondary_metrics": ["roc_auc", "brier_score", "brier_skill_score", "log_loss", "calibration_intercept", "calibration_slope", "complexity"],
+  "calibration_options": ["uncalibrated", "sigmoid", "isotonic"],
+  "selection_rules": {"family_feature_hyperparameters": "highest inner mean AP; tie within 0.001 uses lower complexity then registry order", "calibration": "lowest cross-fitted Brier score; tie within 0.001 prefers uncalibrated", "isotonic_min_positive": 100},
+  "decision_policy": {"objective": "descriptive_only", "threshold": 0.5, "clinical_operating_point": false, "historical_display_bands": [0.20, 0.35]},
+  "subgroups": ["Gender", "Relationship_status", "Family_background", "Living_style", "friend_circle"],
+  "unresolved": ["predictor measurement timing", "survey outcome construction", "respondent identity and recruitment sampling", "zero-positive male-in-relationship subgroup"],
+  "software_versions": {"python": "3.14", "pandas": "3.1.2", "numpy": "2.5.5", "scikit-learn": "1.10.0", "scipy": "1.18.1", "catboost": "1.2.10", "xgboost": "3.4.1", "shap": "0.54.1"}
+}

@@ -1,0 +1,42 @@
+{
+  "experiment_id": "phase03_features_5x3_001",
+  "experiment_version": "2.0.0-phase03-frozen-1",
+  "status": "prespecified_before_outer_evaluation",
+  "research_objective": "Estimate controlled predictive effects of feature scope and representation for the recorded non-clinical Depression=Yes survey label; internal exploratory research.",
+  "development_file": "data/processed/student_depression_train.csv",
+  "development_sha256": "d87a5ceb434cf6a23ac748201e6b69b1146349c79d944aeb9a488c1b20f6cfcc",
+  "development_rows": 3571,
+  "predictors": ["Gender", "Age", "Family_background", "Relationship_status", "Marital_status", "Living_style", "Current_semester", "CGPA", "friend_circle", "Cost_without_study"],
+  "excluded": ["Health_condition", "Home_division"],
+  "historical_holdout_policy": "Do not open or use historical holdout rows during Phase 03 experimentation.",
+  "phase02_reference": {"run": "experiments/v2/phase02_full_5x3_001", "evaluation_sha256": "b93fa48acf1dd51ff89867aaa6413cfcea2953404c9ff50d3eb962beb2676f8d", "selection_source": "family_selected records from inner folds only; no outer labels"},
+  "seeds": {"outer": 43, "inner": 42, "estimator": 42, "bootstrap": 45},
+  "cv": {"outer": 5, "inner": 3, "repeats": 1, "strategy": "individual_stratified"},
+  "split_registry_identity": "44df812e2a41b905b5457ae7059b548ae073c78bf3e1147316fe65678fd4dc9e",
+  "hypotheses": {
+    "groups": "Social and economic context may carry more predictive signal than demographic or academic groups, with redundancy among correlated features.",
+    "relationship": "Relationship_status may dominate the fitted score; exclusion can reduce dependence without necessarily improving discrimination or subgroup reliability.",
+    "numerical": "Fold-fitted smooth or coarse numerical representations may improve a regularized additive model, but may also remove information.",
+    "interactions": "A few prespecified interactions may help spline logistic more than tree models that already represent interactions.",
+    "parsimony": "A smaller scope may be practically competitive after representation-specific retuning."
+  },
+  "feature_groups": {
+    "demographic": ["Gender", "Age"],
+    "academic": ["Current_semester", "CGPA"],
+    "social": ["Relationship_status", "Marital_status", "Living_style", "friend_circle"],
+    "economic": ["Family_background", "Cost_without_study"]
+  },
+  "group_matrix": {"models": ["rf_regularized", "xgboost"], "representations": ["all", "drop_demographic", "drop_academic", "drop_social", "drop_economic", "only_demographic", "only_academic", "only_social", "only_economic"], "estimand": "fixed Phase 02 inner-selected estimator settings within each matching outer fold"},
+  "relationship_matrix": {"models": ["rf_regularized", "xgboost", "ebm_additive"], "representations": ["all", "drop_relationship", "drop_marital", "drop_both_relationship_marital", "drop_social", "drop_gender"], "estimand": "fixed Phase 02 inner-selected settings; full and drop_social are reused from group matrix for RF/XGBoost", "descriptive_threshold": 0.5},
+  "numerical_matrix": {"model": "spline_logistic", "fixed_parameters": {"C": 1.0, "n_knots": 4}, "representations": ["age_cost_linear", "age_cost_spline", "age_quadratic_cost_spline", "age_spline_cost_linear", "age_spline_cost_log", "age_spline_cost_quantile", "age_cost_spline_cgpa_quantile"], "quantiles": 4, "semester_alternative": "not run: ordinal semester stage boundaries are not established by source semantics"},
+  "interaction_matrix": {"models": ["rf_regularized", "spline_logistic"], "representations": ["none", "cgpa_friend", "gender_relationship", "family_cost", "combined"], "family_cost_quantiles": 4, "gender_relationship_caution": "zero-positive male-in-relationship stratum; exploratory robustness only"},
+  "retuned_matrix": {"models": ["rf_regularized", "xgboost"], "representations": ["all", "drop_academic", "social_economic"], "hyperparameter_source": "two prespecified Phase 02 configurations per model", "selection_rule": "inner mean AP within 0.01 of best, then inner Brier within 0.003, then fewer predictors and lower model complexity", "complete_selection": "choose model family, feature representation, and hyperparameters solely within outer-training"},
+  "metrics": ["average_precision", "pooled_oof_average_precision", "roc_auc", "brier_score", "brier_skill_score", "log_loss", "train_validation_gap", "calibration_intercept", "calibration_slope", "fit_seconds", "model_complexity", "subgroup_counts", "subgroup_sensitivity", "subgroup_specificity", "subgroup_precision", "subgroup_within_group_ap", "subgroup_brier"],
+  "uncertainty": {"paired": "corrected correlated-CV t interval on matched five outer folds; exploratory", "subgroup_rates": "Wilson 95% interval when denominator exists", "subgroup_bootstrap": "not run for tiny event counts; mark insufficient", "multiplicity": "exploratory matrix; no confirmatory p-value claims"},
+  "practical_criteria": {"ap_difference": 0.01, "brier_difference": 0.003, "interpretation": "screening thresholds for model selection inside inner CV only; not proof of equivalence"},
+  "compute_budget": {"group_fixed_outer_fits": 90, "relationship_additional_outer_fits_max": 70, "numerical_outer_fits": 35, "interaction_additional_outer_fits_max": 40, "retuned_inner_fits_max": 180, "retuned_outer_fits_max": 30, "single_thread": true, "expected_wall_minutes": "8-20; hardware dependent", "stop_rule": "do not add variants after inspecting outer-fold scores"},
+  "candidate_scope": ["rf_regularized", "xgboost", "ebm_additive", "spline_logistic"],
+  "catboost_decision": "excluded to keep bounded compute and avoid redundant group matrix expansion",
+  "no_supervised_selector": "Parsimony is tested through prespecified feature groups and inner-fold selection; no global target-ranked feature selector is used.",
+  "probability_policy": {"calibration": "native_only", "threshold_selection": "none", "descriptive_threshold": 0.5, "clinical_operating_point": false}
+}
