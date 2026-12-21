@@ -15,11 +15,6 @@ from sklearn.metrics import average_precision_score, brier_score_loss, log_loss
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 
-from src.research.candidates import make_estimator, model_complexity
-from src.research.features import make_interaction_model
-from src.research.metrics import probability_metrics
-from src.research.splits import build_registry, verify_registry
-
 
 def load_plan(root: Path):
     path = root / "configs/history/calibration.json"
@@ -39,6 +34,8 @@ def load_plan(root: Path):
     y = frame.Depression.eq("Yes").to_numpy(dtype=int)
     cv = config["cv"]
     seeds = config["seeds"]
+    from src.research.splits import build_registry, verify_registry
+
     registry = build_registry(y, cv["outer_folds"], cv["inner_folds"], seeds["outer"], seeds["inner"], cv["outer_repeats"])
     verify_registry(registry, y)
     if registry["identity"] != lock["split_registry_identity"] or len(registry["outer"]) != lock["outer_fold_count"]:
@@ -60,9 +57,13 @@ def parameters_for(phase02: dict, candidate: dict) -> list[dict]:
 def make_model(candidate: dict, parameters: dict, seed: int):
     family = candidate["family"]
     if family == "spline_logistic_combined":
+        from src.research.features import make_interaction_model
+
         return make_interaction_model("spline_logistic", "combined", parameters, seed)
     if family == "dummy":
         return Pipeline([("model", DummyClassifier(**parameters))])
+    from src.research.candidates import make_estimator
+
     return make_estimator(family, parameters, seed)
 
 
@@ -198,6 +199,8 @@ def run_outer_fold(config, phase02, X, y, fold):
         prediction_start = time.perf_counter()
         native = model.predict_proba(X.iloc[validation])[:, 1]
         train_native = model.predict_proba(X.iloc[train])[:, 1]
+        from src.research.metrics import probability_metrics
+
         methods = {}
         for method in config["calibration"]["methods"]:
             p = apply_calibrator(method, calibrators[method], native)
@@ -207,6 +210,8 @@ def run_outer_fold(config, phase02, X, y, fold):
                                "predictions": p.tolist()}
             methods[method]["ap_gap"] = methods[method]["train_ap"] - methods[method]["metrics"]["average_precision"]
         elapsed_predict = time.perf_counter()-prediction_start
+        from src.research.candidates import model_complexity
+
         complexity_family = "spline_logistic" if family == "spline_logistic_combined" else family
         complexity = model_complexity(complexity_family, model, selected["parameters"])
         candidates.append({"family": family, "representation": candidate["representation"],
@@ -226,6 +231,8 @@ def run_outer_fold(config, phase02, X, y, fold):
 
 
 def validate_folds(config, registry, y, folds):
+    from src.research.splits import verify_registry
+
     verify_registry(registry, y)
     if len(folds) != len(registry["outer"]):
         raise ValueError("Incomplete Phase 04 outer evaluation")
