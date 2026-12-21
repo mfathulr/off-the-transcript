@@ -4,30 +4,78 @@ import { DescriptiveSpectrum } from '@/components/ResearchCharts'
 import { useLanguage } from '@/context/LanguageContext'
 import { SYNTHETIC_EXAMPLES, observatory } from '@/lib/researchData'
 
+const PROFILE_COPY_ID: Record<
+  string,
+  { name: string; subtitle: string; rangeLabel: string; context: Record<string, string> }
+> = {
+  danu_lower_single: {
+    name: 'Contoh A — Danu (Sintetis)',
+    subtitle: 'Lajang, tinggal bersama keluarga, IPK 3,85, memiliki lingkar pertemanan aktif',
+    rangeLabel: 'Rentang Deskriptif < 0,20 (< 20%)',
+    context: {
+      Akademik: 'Semester 8 · IPK 3,85',
+      Sosial: 'Lajang · Lingkar teman aktif',
+      Hunian: 'Bersama keluarga · 5.000 BDT/bln',
+    },
+  },
+  maya_middle_band: {
+    name: 'Contoh B — Maya (Sintetis)',
+    subtitle: 'Lajang, tinggal bersama keluarga, IPK 3,55, latar belakang ekonomi menengah',
+    rangeLabel: 'Rentang Deskriptif 0,20–0,35 (20%–35%)',
+    context: {
+      Akademik: 'Semester 4 · IPK 3,55',
+      Sosial: 'Lajang · Lingkar teman aktif',
+      Hunian: 'Bersama keluarga · 8.000 BDT/bln',
+    },
+  },
+  sari_elevated_band: {
+    name: 'Contoh C — Sari (Sintetis)',
+    subtitle: 'Lajang, hunian mandiri, IPK 2,75, tanpa lingkar pertemanan dekat',
+    rangeLabel: 'Rentang Deskriptif >= 0,35 (>= 35%)',
+    context: {
+      Akademik: 'Semester 5 · IPK 2,75',
+      Sosial: 'Lajang · Tanpa lingkar teman dekat',
+      Hunian: 'Hunian mandiri · 15.000 BDT/bln',
+    },
+  },
+  amira_in_relationship: {
+    name: 'Contoh D — Amira (Sintetis · Audit Subgrup)',
+    subtitle: 'Menjalin hubungan, tinggal bersama keluarga, IPK 3,40, lingkar pertemanan aktif',
+    rangeLabel: 'Rentang Deskriptif < 0,20 (< 20%)',
+    context: {
+      Akademik: 'Semester 4 · IPK 3,40',
+      Sosial: 'Menjalin hubungan · Lingkar teman aktif',
+      Hunian: 'Bersama keluarga · 9.000 BDT/bln',
+    },
+  },
+}
+
 export function ScreeningLabPage() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
   const [selectedId, setSelectedId] = useState<string>(SYNTHETIC_EXAMPLES[0].id)
 
   const selected =
     SYNTHETIC_EXAMPLES.find((item) => item.id === selectedId) ?? SYNTHETIC_EXAMPLES[0]
   const sub = observatory.subgroup_limitations.relationship_dependency
+  const isId = lang === 'id'
+  const selCopy = isId ? PROFILE_COPY_ID[selected.id] : null
 
   return (
     <div className="w-full px-4 py-8 md:px-6 md:py-10 lg:px-8">
       <div className="max-w-[74ch]">
         <p className="text-[13px] font-semibold text-[var(--accent)]">
           {t(
-            'Synthetic Model Behavior Explorer · Non-Clinical Demonstration',
-            'Eksplorasi Perilaku Model Sintetis · Demonstrasi Non-Klinis',
+            'Model Behavior Explorer · Predefined Synthetic Profiles',
+            'Eksplorasi Perilaku Model · Profil Sintetis Terdefinisi',
           )}
         </p>
-        <h1 className="mt-2 text-[30px] font-bold leading-[1.2] text-[var(--text)] md:text-[36px]">
-          {t('Predefined Synthetic Profile Behavior', 'Perilaku Profil Sintetis Terdefinisi')}
+        <h1 className="mt-2 text-[30px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--text)] md:text-[36px]">
+          {t('Synthetic Model Behavior Explorer', 'Eksplorasi Perilaku Model Sintetis')}
         </h1>
         <p className="mt-3 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
           {t(
-            'Personalized depression screening and arbitrary personal feature submission are disabled. Select one of four predefined synthetic profiles below to inspect how the final sigmoid-calibrated Random Forest artifact behaves on the recorded Depression=Yes survey outcome.',
-            'Skrining depresi personal dan pengajuan fitur pribadi sembarang dinonaktifkan. Pilih salah satu dari empat profil sintetis terdefinisi di bawah untuk melihat perilaku artefak akhir Random Forest terkalibrasi sigmoid pada luaran survei Depression=Yes tercatat.',
+            'Personalized depression screening and arbitrary personal input are intentionally disabled. Select one of four fictional student profiles below to inspect how the final sigmoid-calibrated Random Forest responds across different social and academic contexts.',
+            'Skrining depresi personal dan pengajuan data pribadi sembarang sengaja dinonaktifkan. Pilih salah satu dari empat profil mahasiswa fiktif di bawah untuk melihat bagaimana model akhir Random Forest terkalibrasi sigmoid merespons variasi konteks sosial dan akademik.',
           )}
         </p>
       </div>
@@ -38,11 +86,11 @@ export function ScreeningLabPage() {
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <div className="text-[13.5px] leading-[1.6] text-[var(--text-secondary)]">
             <strong className="text-[var(--text)]">
-              {t('Synthetic Profiles Only — Not Survey Observations:', 'Hanya Profil Sintetis — Bukan Observasi Survei:')}
+              {t('Synthetic Examples Only — Not Survey Observations:', 'Hanya Contoh Sintetis — Bukan Observasi Survei:')}
             </strong>{' '}
             {t(
-              'These profiles are fictional examples created to illustrate model output behavior. Descriptive probability ranges (0.20 and 0.35) are not clinical thresholds, do not classify anyone as safe or depressed, and must never be used to recommend treatment or referrals.',
-              'Profil ini adalah contoh fiktif untuk mengilustrasikan perilaku keluaran model. Rentang probabilitas deskriptif (0,20 dan 0,35) bukan ambang klinis, tidak mengklasifikasikan siapa pun sebagai aman atau depresi, dan tidak boleh digunakan untuk merekomendasikan perawatan atau rujukan.',
+              'These profiles are fictional illustrations of model output behavior on the recorded survey outcome. Descriptive probability ranges (0.20 and 0.35) are not clinical thresholds, never classify anyone as safe or depressed, and must never guide treatment or referrals.',
+              'Profil ini adalah ilustrasi fiktif atas perilaku keluaran model terhadap luaran survei tercatat. Rentang probabilitas deskriptif (0,20 dan 0,35) bukan ambang klinis, tidak mengklasifikasikan siapa pun sebagai aman atau depresi, dan tidak boleh digunakan untuk rekomendasi perawatan atau rujukan.',
             )}
           </div>
         </div>
@@ -52,10 +100,12 @@ export function ScreeningLabPage() {
         {/* Left: Predefined Synthetic Profile Selector */}
         <div className="space-y-3">
           <h2 className="text-[16px] font-semibold text-[var(--text)]">
-            {t('Select a Synthetic Example Profile', 'Pilih Profil Contoh Sintetis')}
+            {t('Select a Synthetic Profile', 'Pilih Profil Sintetis')}
           </h2>
           {SYNTHETIC_EXAMPLES.map((example) => {
             const active = example.id === selected.id
+            const copy = isId ? PROFILE_COPY_ID[example.id] : null
+            const contextMap = copy?.context ?? example.context
             return (
               <button
                 key={example.id}
@@ -69,14 +119,18 @@ export function ScreeningLabPage() {
                 ].join(' ')}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[14.5px] font-semibold text-[var(--text)]">{example.name}</span>
+                  <span className="text-[14.5px] font-semibold text-[var(--text)]">
+                    {copy?.name ?? example.name}
+                  </span>
                   <span className="font-mono-num text-[13px] font-semibold text-[var(--accent)]">
                     {example.probabilityPercent.toFixed(1)}%
                   </span>
                 </div>
-                <p className="mt-1 text-[13px] text-[var(--text-secondary)]">{example.subtitle}</p>
+                <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                  {copy?.subtitle ?? example.subtitle}
+                </p>
                 <dl className="mt-2.5 grid grid-cols-1 gap-1 text-[12px] text-[var(--text-muted)] sm:grid-cols-3">
-                  {Object.entries(example.context).map(([k, v]) => (
+                  {Object.entries(contextMap).map(([k, v]) => (
                     <div key={k}>
                       <dt className="font-medium">{k}</dt>
                       <dd>{v}</dd>
@@ -92,16 +146,18 @@ export function ScreeningLabPage() {
         <div className="space-y-5">
           <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-              {t('Model Behavior on Recorded Survey Outcome', 'Perilaku Model pada Luaran Survei Tercatat')}
+              {t('Model Output on Recorded Survey Outcome', 'Keluaran Model pada Luaran Survei Tercatat')}
             </p>
             <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[20px] font-bold text-[var(--text)]">{selected.name}</h2>
+              <h2 className="text-[20px] font-bold text-[var(--text)]">
+                {selCopy?.name ?? selected.name}
+              </h2>
               <span className="font-mono-num text-[28px] font-bold text-[var(--accent)]">
                 {selected.probabilityPercent.toFixed(1)}%
               </span>
             </div>
             <p className="mt-1 text-[13px] font-medium text-[var(--text-secondary)]">
-              {selected.descriptiveRangeLabel}
+              {selCopy?.rangeLabel ?? selected.descriptiveRangeLabel}
             </p>
 
             <div className="mt-4">
@@ -113,7 +169,10 @@ export function ScreeningLabPage() {
                 <div className="flex items-start gap-2.5">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]" aria-hidden="true" />
                   <p className="text-[13px] leading-[1.6] text-[var(--text-secondary)]">
-                    {selected.subgroupWarning}
+                    {t(
+                      selected.subgroupWarning,
+                      'Batasan subgrup utama: Di antara 134 observasi berlabel survei positif pada subgrup In a Relationship, Random Forest mendeteksi 0 kasus pada ambang deskriptif tetap 0,50 di seluruh 3 pengulangan. Nilai skor rendah pada subgrup ini mencerminkan perilaku model dan tidak boleh ditafsirkan sebagai ketiadaan tekanan psikologis.',
+                    )}
                   </p>
                 </div>
               </div>
@@ -132,8 +191,8 @@ export function ScreeningLabPage() {
                 </li>
                 <li>
                   {t(
-                    `Subgroup failure mode: Among ${sub.positive_n} positive survey observations in the In a Relationship subgroup, Random Forest identified 0 at 0.50 in each repeat.`,
-                    `Mode kegagalan subgrup: Di antara ${sub.positive_n} observasi survei positif pada subgrup In a Relationship, Random Forest mendeteksi 0 kasus pada ambang 0,50 di setiap pengulangan.`,
+                    `Subgroup failure mode: Among ${sub.positive_n} positive survey observations in the In a Relationship subgroup, Random Forest identified 0 at 0.50 across all ${sub.repeat_count_same_result} repeats.`,
+                    `Mode kegagalan subgrup: Di antara ${sub.positive_n} observasi survei positif pada subgrup In a Relationship, Random Forest mendeteksi 0 kasus pada ambang 0,50 di seluruh ${sub.repeat_count_same_result} pengulangan.`,
                   )}
                 </li>
                 <li>

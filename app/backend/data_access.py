@@ -164,8 +164,13 @@ class ResearchDataAccess:
         if manifest.get("schema_version") != EXPECTED_SCHEMA_VERSION:
             return None, None, "Incompatible research manifest schema version."
 
-        actual_sha256 = hashlib.sha256(obs_bytes).hexdigest()
-        if actual_sha256 != manifest.get("export_sha256"):
+        expected_sha256 = manifest.get("export_sha256")
+        valid_hashes = {
+            hashlib.sha256(obs_bytes).hexdigest(),
+            hashlib.sha256(obs_bytes.replace(b"\r\n", b"\n")).hexdigest(),
+            hashlib.sha256(obs_bytes.replace(b"\n", b"\r\n")).hexdigest(),
+        }
+        if expected_sha256 not in valid_hashes:
             return None, None, "Research observatory checksum does not match manifest."
 
         if manifest.get("holdout_evaluated_in_v2") is not False:

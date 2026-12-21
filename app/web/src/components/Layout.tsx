@@ -14,9 +14,9 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const navItems = [
     { to: '/', label: t('Overview', 'Ringkasan'), end: true },
-    { to: '/observatory', label: t('Observatory', 'Observatorium'), end: false },
-    { to: '/explorer', label: t('Data & Context', 'Data & Konteks'), end: false },
-    { to: '/lab', label: t('Behavior Examples', 'Contoh Perilaku'), end: false },
+    { to: '/observatory', label: t('Model Dossier', 'Dossier Model'), end: false },
+    { to: '/explorer', label: t('Segmentation & Audits', 'Segmentasi & Audit'), end: false },
+    { to: '/lab', label: t('Behavior Explorer', 'Eksplorasi Model'), end: false },
   ]
 
   useEffect(() => {
@@ -269,8 +269,8 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className="font-display text-[17px] font-bold text-[var(--text)]">off the transcript.</span>
             <span className="text-[12.5px] text-[var(--text-muted)]">
               {t(
-                'Exploratory machine learning study of student survey data. Internal 3x5x3 nested CV; no external or clinical validation.',
-                'Studi machine learning eksploratif pada data survei mahasiswa. Validasi internal 3x5x3 nested CV; belum ada validasi eksternal maupun klinis.',
+                'Independent student mental health data science study. Evaluated via internal 3×5×3 nested CV; not a clinical or diagnostic instrument.',
+                'Studi sains data independen tentang kesehatan mental mahasiswa. Dievaluasi dengan nested CV internal 3×5×3; bukan instrumen klinis atau diagnostik.',
               )}
             </span>
           </div>

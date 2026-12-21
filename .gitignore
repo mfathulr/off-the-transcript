@@ -52,6 +52,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 node_modules/
+.cloudflare/
 /app/web/dist/
 /app/web/.env
 /app/web/.env.*

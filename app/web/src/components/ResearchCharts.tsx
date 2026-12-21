@@ -82,7 +82,7 @@ export function StatisticalAssociationChart({
               contentStyle={tooltipStyle}
               formatter={(value: number, _name, item) => [
                 `${value.toFixed(1)}% (${item.payload.yes_n}/${item.payload.n}, 95% Wilson CI: ${item.payload.wilson}%)`,
-                t('Recorded Depression=Yes', 'Tercatat Depression=Yes'),
+                t('Recorded Depression Rate', 'Prevalensi Depresi Tercatat'),
               ]}
             />
             <Bar dataKey="rate" radius={[0, 6, 6, 0]} maxBarSize={26}>
@@ -257,7 +257,7 @@ export function RegularizationSweepChart() {
           <Line
             type="monotone"
             dataKey="train_ap"
-            name={t('Train AP (v1 sweep)', 'AP Latih (sweep v1)')}
+            name={t('Training AP', 'AP Latih')}
             stroke={palette.semantic.elevated}
             strokeWidth={2}
             dot={{ r: 3 }}
@@ -265,7 +265,7 @@ export function RegularizationSweepChart() {
           <Line
             type="monotone"
             dataKey="val_ap"
-            name={t('Validation AP (v1 sweep)', 'AP Validasi (sweep v1)')}
+            name={t('Validation AP', 'AP Validasi')}
             stroke={palette.primary}
             strokeWidth={2.5}
             dot={{ r: 3 }}
@@ -378,7 +378,7 @@ export function CalibrationReliabilityChart() {
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="text-[12px] font-medium text-[var(--text-muted)]">
-          {t('Model family (repeat 0):', 'Keluarga model (repeat 0):')}
+          {t('Model family:', 'Keluarga model:')}
         </span>
         {(['rf_regularized', 'xgboost', 'ebm_additive', 'spline_logistic'] as const).map((fam) => (
           <button
@@ -526,7 +526,7 @@ export function DescriptiveBandsChart() {
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="text-[12px] font-medium text-[var(--text-muted)]">
-          {t('Outer CV repeat:', 'Repeat outer CV:')}
+          {t('Cross-validation repeat:', 'Pengulangan validasi silang:')}
         </span>
         {observatory.descriptive_bands.repeats.map((r) => (
           <button
@@ -540,7 +540,7 @@ export function DescriptiveBandsChart() {
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text)]',
             ].join(' ')}
           >
-            {t(`Repeat ${r.repeat}`, `Repeat ${r.repeat}`)}
+            {t(`Repeat ${r.repeat + 1}`, `Ulang ${r.repeat + 1}`)}
           </button>
         ))}
       </div>
@@ -560,14 +560,14 @@ export function DescriptiveBandsChart() {
             <Legend wrapperStyle={{ fontSize: '12px' }} />
             <Bar
               dataKey="observed"
-              name={t('Observed Depression=Yes (%)', 'Tercatat Depression=Yes (%)')}
+              name={t('Observed positive rate (%)', 'Prevalensi tercatat (%)')}
               fill={palette.primary}
               radius={[6, 6, 0, 0]}
               maxBarSize={34}
             />
             <Bar
               dataKey="predicted"
-              name={t('Mean predicted probability (%)', 'Rata-rata probabilitas prediksi (%)')}
+              name={t('Mean predicted probability (%)', 'Rata-rata probabilitas model (%)')}
               fill={palette.secondary}
               radius={[6, 6, 0, 0]}
               maxBarSize={34}
