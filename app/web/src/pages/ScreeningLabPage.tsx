@@ -12,6 +12,34 @@ import {
 import { SYNTHETIC_EXAMPLES, observatory } from '@/lib/researchData'
 
 type ExplorerTab = 'presets' | 'custom'
+type CurrencyCode = 'USD' | 'IDR' | 'SGD' | 'MYR' | 'EUR' | 'BDT'
+
+const FX_TO_BDT: Record<CurrencyCode, number> = {
+  USD: 120.0,
+  IDR: 0.0073,
+  SGD: 89.0,
+  MYR: 27.0,
+  EUR: 130.0,
+  BDT: 1.0,
+}
+
+const DEFAULT_COST_BY_CURRENCY: Record<CurrencyCode, number> = {
+  USD: 90,
+  IDR: 1500000,
+  SGD: 125,
+  MYR: 400,
+  EUR: 85,
+  BDT: 11000,
+}
+
+const COST_STEP_BY_CURRENCY: Record<CurrencyCode, number> = {
+  USD: 5,
+  IDR: 50000,
+  SGD: 5,
+  MYR: 10,
+  EUR: 5,
+  BDT: 500,
+}
 
 const DEFAULT_CUSTOM_SCENARIO: HypotheticalScenarioFeatures = {
   Gender: 'Female',
@@ -40,7 +68,7 @@ const PROFILE_COPY_ID: Record<
     context: {
       Akademik: 'Semester 8 · IPK 3,85',
       Sosial: 'Lajang · Lingkar teman aktif',
-      Hunian: 'Bersama keluarga · 5.000 BDT/bln',
+      Hunian: 'Bersama keluarga · Rp685.000/bln',
     },
   },
   maya_middle_band: {
@@ -50,7 +78,7 @@ const PROFILE_COPY_ID: Record<
     context: {
       Akademik: 'Semester 4 · IPK 3,55',
       Sosial: 'Lajang · Lingkar teman aktif',
-      Hunian: 'Bersama keluarga · 8.000 BDT/bln',
+      Hunian: 'Bersama keluarga · Rp1.096.000/bln',
     },
   },
   sari_elevated_band: {
@@ -60,7 +88,7 @@ const PROFILE_COPY_ID: Record<
     context: {
       Akademik: 'Semester 5 · IPK 2,75',
       Sosial: 'Lajang · Tanpa lingkar teman dekat',
-      Hunian: 'Hunian mandiri · 15.000 BDT/bln',
+      Hunian: 'Hunian mandiri · Rp2.055.000/bln',
     },
   },
   amira_in_relationship: {
@@ -70,7 +98,7 @@ const PROFILE_COPY_ID: Record<
     context: {
       Akademik: 'Semester 4 · IPK 3,40',
       Sosial: 'Menjalin hubungan · Lingkar teman aktif',
-      Hunian: 'Bersama keluarga · 9.000 BDT/bln',
+      Hunian: 'Bersama keluarga · Rp1.233.000/bln',
     },
   },
 }
@@ -84,9 +112,21 @@ export function ScreeningLabPage() {
 
   // Custom hypothetical scenario state
   const [form, setForm] = useState<HypotheticalScenarioFeatures>(DEFAULT_CUSTOM_SCENARIO)
+  const [currency, setCurrency] = useState<CurrencyCode>(lang === 'id' ? 'IDR' : 'USD')
+  const [costAmount, setCostAmount] = useState<number>(
+    lang === 'id' ? DEFAULT_COST_BY_CURRENCY.IDR : DEFAULT_COST_BY_CURRENCY.USD,
+  )
+  const [currencyTouched, setCurrencyTouched] = useState(false)
   const [customLoading, setCustomLoading] = useState(false)
   const [customError, setCustomError] = useState<string | null>(null)
   const [customResult, setCustomResult] = useState<SyntheticBehaviorPayload | null>(null)
+
+  useEffect(() => {
+    if (currencyTouched) return
+    const nextCurrency: CurrencyCode = lang === 'id' ? 'IDR' : 'USD'
+    setCurrency(nextCurrency)
+    setCostAmount(DEFAULT_COST_BY_CURRENCY[nextCurrency])
+  }, [lang, currencyTouched])
 
   const selected =
     SYNTHETIC_EXAMPLES.find((item) => item.id === selectedId) ?? SYNTHETIC_EXAMPLES[0]
@@ -110,11 +150,25 @@ export function ScreeningLabPage() {
     }
   }, [apiState, selectedId])
 
+  const handleCurrencyChange = (next: CurrencyCode) => {
+    setCurrencyTouched(true)
+    const currentBdt = costAmount * FX_TO_BDT[currency]
+    const converted = currentBdt / FX_TO_BDT[next]
+    const rounded =
+      next === 'IDR' ? Math.round(converted / 10000) * 10000 : Math.round(converted)
+    setCurrency(next)
+    setCostAmount(Math.max(0, rounded))
+  }
+
   const handleCustomSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setCustomLoading(true)
     setCustomError(null)
-    const res = await fetchCustomScenarioBehavior(form)
+    const costInBdt = Math.min(500000, Math.max(0, Math.round(costAmount * FX_TO_BDT[currency])))
+    const res = await fetchCustomScenarioBehavior({
+      ...form,
+      Cost_without_study: costInBdt,
+    })
     setCustomLoading(false)
     if (res.error || !res.data?.prediction) {
       setCustomError(
@@ -530,19 +584,33 @@ export function ScreeningLabPage() {
                 </select>
               </label>
 
-              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
-                {t('Monthly living cost (BDT)', 'Biaya hidup bulanan (BDT)')}
-                <input
-                  type="number"
-                  min={0}
-                  max={500000}
-                  step={500}
-                  required
-                  value={form.Cost_without_study}
-                  onChange={(e) => setForm((f) => ({ ...f, Cost_without_study: Number(e.target.value) }))}
-                  className={FIELD_CLS}
-                />
-              </label>
+              <div className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                <span>{t('Monthly living cost', 'Biaya hidup bulanan')}</span>
+                <div className="mt-1.5 flex gap-2">
+                  <select
+                    aria-label={t('Currency', 'Mata uang')}
+                    value={currency}
+                    onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
+                    className="min-h-11 w-[92px] shrink-0 rounded-[6px] border border-[var(--border-strong)]/60 bg-[var(--surface)] px-2.5 py-2 text-[14px] text-[var(--text)] focus:border-[var(--focus)] focus:outline-none"
+                  >
+                    <option value="USD">USD</option>
+                    <option value="IDR">IDR</option>
+                    <option value="SGD">SGD</option>
+                    <option value="MYR">MYR</option>
+                    <option value="EUR">EUR</option>
+                    <option value="BDT">BDT</option>
+                  </select>
+                  <input
+                    type="number"
+                    min={0}
+                    step={COST_STEP_BY_CURRENCY[currency]}
+                    required
+                    value={costAmount}
+                    onChange={(e) => setCostAmount(Number(e.target.value))}
+                    className="min-h-11 w-full rounded-[6px] border border-[var(--border-strong)]/60 bg-[var(--surface)] px-3 py-2 text-[14px] text-[var(--text)] focus:border-[var(--focus)] focus:outline-none"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -559,7 +627,11 @@ export function ScreeningLabPage() {
               <button
                 type="button"
                 onClick={() => {
+                  const defaultCurr: CurrencyCode = lang === 'id' ? 'IDR' : 'USD'
                   setForm(DEFAULT_CUSTOM_SCENARIO)
+                  setCurrency(defaultCurr)
+                  setCostAmount(DEFAULT_COST_BY_CURRENCY[defaultCurr])
+                  setCurrencyTouched(false)
                   setCustomResult(null)
                   setCustomError(null)
                 }}

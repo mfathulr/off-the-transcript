@@ -310,7 +310,7 @@ export const SYNTHETIC_EXAMPLES: SyntheticExample[] = [
     context: {
       Academic: 'Semester 8 · CGPA 3.85',
       Social: 'Single · Active friend circle',
-      Living: 'Living with family · 5,000 BDT/mo',
+      Living: 'Living with family · $42/mo',
     },
     features: {
       Gender: 'Male',
@@ -337,7 +337,7 @@ export const SYNTHETIC_EXAMPLES: SyntheticExample[] = [
     context: {
       Academic: 'Semester 4 · CGPA 3.55',
       Social: 'Single · Active friend circle',
-      Living: 'Living with family · 8,000 BDT/mo',
+      Living: 'Living with family · $67/mo',
     },
     features: {
       Gender: 'Male',
@@ -364,7 +364,7 @@ export const SYNTHETIC_EXAMPLES: SyntheticExample[] = [
     context: {
       Academic: 'Semester 5 · CGPA 2.75',
       Social: 'Single · No close friend circle',
-      Living: 'Bachelor housing · 15,000 BDT/mo',
+      Living: 'Bachelor housing · $125/mo',
     },
     features: {
       Gender: 'Female',
@@ -391,7 +391,7 @@ export const SYNTHETIC_EXAMPLES: SyntheticExample[] = [
     context: {
       Academic: 'Semester 4 · CGPA 3.40',
       Social: 'In a Relationship · Active friend circle',
-      Living: 'Living with family · 9,000 BDT/mo',
+      Living: 'Living with family · $75/mo',
     },
     features: {
       Gender: 'Female',

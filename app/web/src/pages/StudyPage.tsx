@@ -68,10 +68,7 @@ export function StudyPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
             <h2 className="text-[15px] font-semibold text-[var(--text)]">
-              {t(
-                'Model Performance Summary (Internal Validation)',
-                'Ringkasan Performa Model (Validasi Internal)',
-              )}
+              {t('Model Performance Summary', 'Ringkasan Performa Model')}
             </h2>
             <span className="rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono-num text-[12px] font-medium text-[var(--text-secondary)]">
               n = {scope.development_n.toLocaleString()}
@@ -111,18 +108,18 @@ export function StudyPage() {
             </div>
             <div>
               <dt className="text-[12px] text-[var(--text-muted)]">
-                {t('External validation', 'Validasi eksternal')}
+                {t('Survey prevalence', 'Prevalensi survei')}
               </dt>
-              <dd className="mt-1.5 inline-flex rounded-full bg-[var(--warning-soft)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--warning)]">
-                {t('Not performed', 'Belum dilakukan')}
+              <dd className="mt-1 font-mono-num text-[24px] font-bold text-[var(--text)]">
+                {((scope.development_positive_n / scope.development_n) * 100).toFixed(1)}%
               </dd>
             </div>
           </dl>
 
           <p className="mt-4 border-t border-[var(--border)] pt-3 text-[12px] leading-[1.6] text-[var(--text-muted)]">
             {t(
-              'Measured via internal 3×5×3 repeated nested cross-validation (961 positive survey labels; 893 historical holdout records kept untouched). Independent external validation has not been performed.',
-              'Diukur melalui validasi silang internal berlapis 3×5×3 (961 label survei positif; 893 data holdout historis dijaga tetap terpisah). Validasi eksternal independen belum dilakukan.',
+              'Cross-validated across 3,571 student survey records (961 positive labels). Educational research model, not a clinical diagnostic tool.',
+              'Dievaluasi melalui validasi silang pada 3.571 data survei mahasiswa (961 label positif). Model riset edukatif, bukan alat diagnosis klinis.',
             )}
           </p>
         </div>
