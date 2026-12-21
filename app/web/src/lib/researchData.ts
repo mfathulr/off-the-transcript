@@ -305,7 +305,7 @@ export interface SyntheticExample {
 export const SYNTHETIC_EXAMPLES: SyntheticExample[] = [
   {
     id: 'danu_lower_single',
-    name: 'Example A — Danu (Synthetic)',
+    name: 'Example A: Danu (Synthetic)',
     subtitle: 'Single, living with family, CGPA 3.85, active friend circle',
     context: {
       Academic: 'Semester 8 · CGPA 3.85',
@@ -332,7 +332,7 @@ export const SYNTHETIC_EXAMPLES: SyntheticExample[] = [
   },
   {
     id: 'maya_middle_band',
-    name: 'Example B — Maya (Synthetic)',
+    name: 'Example B: Maya (Synthetic)',
     subtitle: 'Single, living with family, CGPA 3.55, middle-income background',
     context: {
       Academic: 'Semester 4 · CGPA 3.55',
@@ -359,7 +359,7 @@ export const SYNTHETIC_EXAMPLES: SyntheticExample[] = [
   },
   {
     id: 'sari_elevated_band',
-    name: 'Example C — Sari (Synthetic)',
+    name: 'Example C: Sari (Synthetic)',
     subtitle: 'Single, bachelor housing, CGPA 2.75, no close friend circle',
     context: {
       Academic: 'Semester 5 · CGPA 2.75',
@@ -386,7 +386,7 @@ export const SYNTHETIC_EXAMPLES: SyntheticExample[] = [
   },
   {
     id: 'amira_in_relationship',
-    name: 'Example D — Amira (Synthetic · Subgroup Limitation)',
+    name: 'Example D: Amira (Synthetic · Subgroup Audit)',
     subtitle: 'In a Relationship, living with family, CGPA 3.40, active friend circle',
     context: {
       Academic: 'Semester 4 · CGPA 3.40',

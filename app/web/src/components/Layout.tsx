@@ -46,9 +46,11 @@ export function Layout({ children }: { children: ReactNode }) {
   const apiDot =
     apiState === 'online'
       ? 'bg-[var(--success)]'
-      : apiState === 'waking' || apiState === 'checking' || apiState === 'degraded'
+      : apiState === 'waking' || apiState === 'checking'
         ? 'bg-[var(--warning)] animate-pulse'
-        : 'bg-[var(--text-muted)]'
+        : apiState === 'degraded'
+          ? 'bg-[var(--warning)]'
+          : 'bg-[var(--text-muted)]'
 
   const apiLabel =
     apiState === 'online'
@@ -112,7 +114,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   [
                     'relative inline-flex items-center px-3.5 py-2 text-[14px] font-medium no-underline transition-colors duration-150',
                     isActive
-                      ? 'text-[var(--accent)] font-semibold after:absolute after:bottom-[-13px] after:left-3.5 after:right-3.5 after:h-[2px] after:bg-[var(--accent)]'
+                      ? 'text-[var(--accent)] font-semibold after:absolute after:bottom-[-12px] after:left-3.5 after:right-3.5 after:h-[2px] after:bg-[var(--accent)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
                   ].join(' ')
                 }
@@ -135,7 +137,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     )
                   : t('Click to re-check Render API status', 'Klik untuk cek ulang status API Render')
               }
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[12px] font-medium text-[var(--text)] hover:border-[var(--border-strong)] disabled:opacity-75 transition-colors duration-150 cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[12px] font-medium text-[var(--text)] hover:border-[var(--border-strong)] disabled:opacity-75 transition-colors duration-150 cursor-pointer"
             >
               <span className={`h-2 w-2 rounded-full ${apiDot}`} aria-hidden="true" />
               <span>{apiLabel}</span>
@@ -158,7 +160,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     aria-pressed={active}
                     onClick={() => setLang(code)}
                     className={[
-                      'min-h-[38px] min-w-[40px] rounded-[6px] px-2.5 text-[12px] font-semibold uppercase transition-colors duration-150',
+                      'min-h-9 min-w-10 rounded-[6px] px-2.5 text-[12px] font-semibold uppercase transition-colors duration-150',
                       active
                         ? 'bg-[var(--brand-primary)] text-[var(--on-primary)]'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
@@ -210,7 +212,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     aria-pressed={active}
                     onClick={() => setLang(code)}
                     className={[
-                      'min-h-[40px] min-w-[38px] rounded-[6px] px-2 text-[12px] font-semibold uppercase transition-colors duration-150',
+                      'min-h-10 min-w-10 rounded-[6px] px-2 text-[12px] font-semibold uppercase transition-colors duration-150',
                       active
                         ? 'bg-[var(--brand-primary)] text-[var(--on-primary)]'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text)]',
@@ -274,7 +276,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={handleApiClick}
                   disabled={apiState === 'waking' || apiState === 'checking'}
-                  className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[12px] font-medium text-[var(--text)]"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[12px] font-medium text-[var(--text)]"
                 >
                   <span className={`h-2 w-2 rounded-full ${apiDot}`} aria-hidden="true" />
                   <span>{apiLabel}</span>
@@ -313,10 +315,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="flex w-full flex-col gap-3 px-4 py-7 text-[13px] text-[var(--text-secondary)] md:flex-row md:items-center md:justify-between md:px-6 lg:px-8">
           <div className="flex flex-col gap-1">
             <span className="font-display text-[17px] font-bold text-[var(--text)]">off the transcript.</span>
-            <span className="text-[12.5px] text-[var(--text-muted)]">
+            <span className="text-[12px] text-[var(--text-muted)]">
               {t(
-                'Independent data science study of university student mental health. Educational research showcase—not a clinical or diagnostic tool.',
-                'Studi sains data independen mengenai kesehatan mental mahasiswa. Showcase riset edukatif—bukan alat klinis atau diagnostik.',
+                'Independent data science study of university student mental health. Educational research resource, not a clinical or diagnostic tool.',
+                'Studi sains data independen mengenai kesehatan mental mahasiswa. Sumber riset edukatif, bukan alat klinis atau diagnostik.',
               )}
             </span>
           </div>

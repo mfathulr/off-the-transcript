@@ -51,7 +51,7 @@ export function ObservatoryPage() {
           {t('Model Insights · Selection, Calibration & Reliability', 'Analisis Model · Seleksi, Kalibrasi & Reliabilitas')}
         </p>
         <h1 className="mt-2 text-[30px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--text)] md:text-[36px]">
-          {t('How the Model Performs—and Where It Falls Short', 'Performa Model—dan di Mana Batasannya')}
+          {t('How the Model Performs and Where It Falls Short', 'Performa Model dan Batasan Utamanya')}
         </h1>
         <p className="mt-3 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
           {t(
@@ -77,7 +77,7 @@ export function ObservatoryPage() {
               aria-selected={active}
               onClick={() => setTab(tab.key)}
               className={[
-                'min-h-[40px] rounded-[8px] px-3.5 py-2 text-[13.5px] font-medium transition-colors',
+                'min-h-10 rounded-[8px] px-3.5 py-2 text-[14px] font-medium transition-colors',
                 active
                   ? 'bg-[var(--brand-primary)] text-[var(--on-primary)] font-semibold'
                   : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text)]',
@@ -96,7 +96,7 @@ export function ObservatoryPage() {
             <h2 className="text-[18px] font-semibold text-[var(--text)]">
               {t('Model Ranking Across Candidate Families', 'Perbandingan Performa Antar Keluarga Model')}
             </h2>
-            <p className="mt-1 text-[13.5px] leading-[1.6] text-[var(--text-secondary)]">
+            <p className="mt-1 text-[14px] leading-[1.6] text-[var(--text-secondary)]">
               {t(
                 'Regularized Random Forest achieved the strongest Average Precision (0.509) and lowest Brier score (0.1673) across internal validation (n = 3,571; 3×5×3 repeated nested CV).',
                 'Regularized Random Forest mencapai Average Precision terbaik (0,509) dan Brier score terendah (0,1673) pada validasi internal (n = 3.571; validasi silang berlapis 3×5×3).',
@@ -111,7 +111,7 @@ export function ObservatoryPage() {
             <h2 className="text-[18px] font-semibold text-[var(--text)]">
               {t('Which Feature Groups Matter Most', 'Kelompok Fitur yang Paling Berpengaruh')}
             </h2>
-            <p className="mt-1 text-[13.5px] leading-[1.6] text-[var(--text-secondary)]">
+            <p className="mt-1 text-[14px] leading-[1.6] text-[var(--text-secondary)]">
               {t(
                 'Removing social-context features (relationship status and friend circle) causes the sharpest drop in Average Precision across every tested model family.',
                 'Menghapus fitur konteks sosial (status hubungan dan lingkar pertemanan) menimbulkan penurunan Average Precision paling tajam di seluruh keluarga model.',
@@ -170,13 +170,13 @@ export function ObservatoryPage() {
         <div className="mt-8 space-y-8">
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="rounded-[12px] border border-[var(--accent)]/50 bg-[var(--surface)] p-5">
-              <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--accent)]">
-                {t('Primary Internal Evaluation', 'Evaluasi Internal Utama')}
+              <p className="text-[12px] font-medium text-[var(--accent)]">
+                {t('Primary internal evaluation', 'Evaluasi internal utama')}
               </p>
               <h2 className="mt-1 text-[16px] font-semibold text-[var(--text)]">
                 {t('Complete Selection Procedure', 'Keseluruhan Prosedur Seleksi')}
               </h2>
-              <dl className="mt-4 space-y-2 text-[13.5px]">
+              <dl className="mt-4 space-y-2 text-[14px]">
                 <div className="flex justify-between">
                   <dt className="text-[var(--text-muted)]">Average Precision</dt>
                   <dd className="font-mono-num font-bold">{complete.mean_across_repeats.average_precision.toFixed(3)}</dd>
@@ -205,13 +205,13 @@ export function ObservatoryPage() {
 
             {rfCand && (
               <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
-                <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                  {t('Selected Model Family', 'Keluarga Model Terpilih')}
+                <p className="text-[12px] font-medium text-[var(--text-muted)]">
+                  {t('Selected model family', 'Keluarga model terpilih')}
                 </p>
                 <h2 className="mt-1 text-[16px] font-semibold text-[var(--text)]">
                   {humanizeFamilyName(rfCand.family)}
                 </h2>
-                <dl className="mt-4 space-y-2 text-[13.5px]">
+                <dl className="mt-4 space-y-2 text-[14px]">
                   <div className="flex justify-between">
                     <dt className="text-[var(--text-muted)]">Average Precision</dt>
                     <dd className="font-mono-num font-semibold">{rfCand.mean_across_repeats.average_precision.toFixed(3)}</dd>
@@ -237,13 +237,13 @@ export function ObservatoryPage() {
             )}
 
             <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-subtle)] p-5">
-              <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                {t('Prior Baseline Reference', 'Referensi Baseline Awal')}
+              <p className="text-[12px] font-medium text-[var(--text-muted)]">
+                {t('Prior baseline reference', 'Referensi baseline awal')}
               </p>
               <h2 className="mt-1 text-[16px] font-semibold text-[var(--text)]">
                 {t(`Archived Holdout (n = ${hist.n})`, `Arsip Holdout (n = ${hist.n})`)}
               </h2>
-              <dl className="mt-4 space-y-2 text-[13.5px]">
+              <dl className="mt-4 space-y-2 text-[14px]">
                 <div className="flex justify-between">
                   <dt className="text-[var(--text-muted)]">Average Precision</dt>
                   <dd className="font-mono-num">{hist.average_precision.toFixed(4)}</dd>
@@ -292,8 +292,8 @@ export function ObservatoryPage() {
               </h2>
               <p className="mt-1 text-[13px] leading-[1.6] text-[var(--text-muted)]">
                 {t(
-                  'Descriptive score ranges only—not clinical risk cutoffs. Positive survey labels still occur below 0.20.',
-                  'Hanya rentang skor deskriptif—bukan ambang risiko klinis. Label survei positif tetap ditemukan di bawah 0,20.',
+                  'Descriptive score ranges only, not clinical risk cutoffs. Positive survey labels still occur below 0.20.',
+                  'Hanya rentang skor deskriptif, bukan ambang risiko klinis. Label survei positif tetap ditemukan di bawah 0,20.',
                 )}
               </p>
               <div className="mt-4">
@@ -388,7 +388,7 @@ export function ObservatoryPage() {
             <h2 className="text-[18px] font-semibold text-[var(--text)]">
               {t('Five Key Principles for Interpreting These Results', 'Lima Prinsip Utama Membaca Hasil Studi Ini')}
             </h2>
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 text-[13.5px] leading-[1.6]">
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 text-[14px] leading-[1.6]">
               <div className="rounded-[8px] border border-[var(--border)] p-4">
                 <h3 className="font-semibold text-[var(--text)]">{t('Aggregate Discrimination', 'Diskriminasi Agregat')}</h3>
                 <p className="mt-1 text-[var(--text-secondary)]">
@@ -411,8 +411,8 @@ export function ObservatoryPage() {
                 <h3 className="font-semibold text-[var(--text)]">{t('Subgroup Reliability', 'Reliabilitas Subgrup')}</h3>
                 <p className="mt-1 text-[var(--text-secondary)]">
                   {t(
-                    'In a Relationship recorded 0/134 detections at 0.50 across all 3 repeats—aggregate metrics can mask subgroup blind spots.',
-                    'Subgrup In a Relationship mencatat 0/134 deteksi pada ambang 0,50 di seluruh 3 pengulangan—metrik agregat dapat menutupi titik lemah subgrup.',
+                    'In a Relationship recorded 0/134 detections at 0.50 across all 3 repeats, showing how aggregate metrics can mask subgroup blind spots.',
+                    'Subgrup In a Relationship mencatat 0/134 deteksi pada ambang 0,50 di seluruh 3 pengulangan, menunjukkan bahwa metrik agregat dapat menutupi titik lemah subgrup.',
                   )}
                 </p>
               </div>
@@ -437,7 +437,7 @@ export function ObservatoryPage() {
             </div>
           </section>
 
-          <section className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 text-[13.5px] leading-[1.65]">
+          <section className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 text-[14px] leading-[1.65]">
             <h2 className="text-[16px] font-semibold text-[var(--text)]">
               {t('Intended Use & External Validation Status', 'Batas Penggunaan & Status Validasi Eksternal')}
             </h2>

@@ -89,7 +89,7 @@ export function StatisticalAssociationChart({
               {data.map((entry, idx) => (
                 <Cell
                   key={entry.label}
-                  fill={idx === 0 ? palette.semantic.elevated : idx === data.length - 1 ? palette.secondary : palette.primary}
+                  fill={idx === 0 ? palette.primary : palette.neutral}
                 />
               ))}
               <LabelList

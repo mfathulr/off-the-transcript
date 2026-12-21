@@ -137,7 +137,7 @@ export async function fetchCustomScenarioBehavior(
       data: null,
       error:
         err instanceof Error && err.name === 'AbortError'
-          ? 'Request timed out. The Render Free API may be waking up—please retry.'
+          ? 'Request timed out. The Render Free API may be waking up. Please retry.'
           : err instanceof Error
             ? err.message
             : 'Unable to reach Render API.',

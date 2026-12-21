@@ -27,14 +27,14 @@ const DEFAULT_CUSTOM_SCENARIO: HypotheticalScenarioFeatures = {
 }
 
 const FIELD_CLS =
-  'mt-1.5 min-h-[42px] w-full rounded-[6px] border border-[var(--border-strong)]/60 bg-[var(--surface)] px-3 py-2 text-[14px] text-[var(--text)] focus:border-[var(--focus)] focus:outline-none'
+  'mt-1.5 min-h-11 w-full rounded-[6px] border border-[var(--border-strong)]/60 bg-[var(--surface)] px-3 py-2 text-[14px] text-[var(--text)] focus:border-[var(--focus)] focus:outline-none'
 
 const PROFILE_COPY_ID: Record<
   string,
   { name: string; subtitle: string; rangeLabel: string; context: Record<string, string> }
 > = {
   danu_lower_single: {
-    name: 'Contoh A — Danu (Sintetis)',
+    name: 'Contoh A: Danu (Sintetis)',
     subtitle: 'Lajang, tinggal bersama keluarga, IPK 3,85, memiliki lingkar pertemanan aktif',
     rangeLabel: 'Rentang Deskriptif < 0,20 (< 20%)',
     context: {
@@ -44,7 +44,7 @@ const PROFILE_COPY_ID: Record<
     },
   },
   maya_middle_band: {
-    name: 'Contoh B — Maya (Sintetis)',
+    name: 'Contoh B: Maya (Sintetis)',
     subtitle: 'Lajang, tinggal bersama keluarga, IPK 3,55, latar belakang ekonomi menengah',
     rangeLabel: 'Rentang Deskriptif 0,20–0,35 (20%–35%)',
     context: {
@@ -54,7 +54,7 @@ const PROFILE_COPY_ID: Record<
     },
   },
   sari_elevated_band: {
-    name: 'Contoh C — Sari (Sintetis)',
+    name: 'Contoh C: Sari (Sintetis)',
     subtitle: 'Lajang, hunian mandiri, IPK 2,75, tanpa lingkar pertemanan dekat',
     rangeLabel: 'Rentang Deskriptif >= 0,35 (>= 35%)',
     context: {
@@ -64,7 +64,7 @@ const PROFILE_COPY_ID: Record<
     },
   },
   amira_in_relationship: {
-    name: 'Contoh D — Amira (Sintetis · Audit Subgrup)',
+    name: 'Contoh D: Amira (Sintetis · Audit Subgrup)',
     subtitle: 'Menjalin hubungan, tinggal bersama keluarga, IPK 3,40, lingkar pertemanan aktif',
     rangeLabel: 'Rentang Deskriptif < 0,20 (< 20%)',
     context: {
@@ -143,8 +143,8 @@ export function ScreeningLabPage() {
         </h1>
         <p className="mt-3 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
           {t(
-            'Inspect how the final sigmoid-calibrated Random Forest responds across predefined synthetic profiles or your own hypothetical 10-feature scenario via the live Render API. Built strictly for research transparency—never for personal screening or clinical diagnosis.',
-            'Amati bagaimana model akhir Random Forest terkalibrasi sigmoid merespons profil sintetis maupun skenario hipotetis 10 fitur melalui API Render live. Dirancang khusus untuk transparansi riset—bukan untuk skrining personal atau diagnosis klinis.',
+            'Inspect how the final sigmoid-calibrated Random Forest responds across predefined synthetic profiles or your own hypothetical 10-feature scenario via the live Render API. Built strictly for research transparency, never for personal screening or clinical diagnosis.',
+            'Amati bagaimana model akhir Random Forest terkalibrasi sigmoid merespons profil sintetis maupun skenario hipotetis 10 fitur melalui API Render live. Dirancang khusus untuk transparansi riset, bukan untuk skrining personal atau diagnosis klinis.',
           )}
         </p>
       </div>
@@ -157,9 +157,11 @@ export function ScreeningLabPage() {
               'h-2.5 w-2.5 rounded-full',
               apiState === 'online'
                 ? 'bg-[var(--success)]'
-                : apiState === 'waking' || apiState === 'checking' || apiState === 'degraded'
+                : apiState === 'waking' || apiState === 'checking'
                   ? 'bg-[var(--warning)] animate-pulse'
-                  : 'bg-[var(--text-muted)]',
+                  : apiState === 'degraded'
+                    ? 'bg-[var(--warning)]'
+                    : 'bg-[var(--text-muted)]',
             ].join(' ')}
             aria-hidden="true"
           />
@@ -171,8 +173,8 @@ export function ScreeningLabPage() {
                     'Terhubung ke API Render live (terverifikasi lewat /api/demo/behavior).',
                   )
                 : t(
-                    'Connected to live Render API — ready for hypothetical scenario scoring.',
-                    'Terhubung ke API Render live — siap menjalankan skenario hipotetis.',
+                    'Connected to live Render API. Ready for hypothetical scenario scoring.',
+                    'Terhubung ke API Render live. Siap menjalankan skenario hipotetis.',
                   )
               : apiState === 'waking'
                 ? t(
@@ -206,9 +208,9 @@ export function ScreeningLabPage() {
       <div className="mt-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
         <div className="flex items-start gap-3">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-          <div className="text-[13.5px] leading-[1.6] text-[var(--text-secondary)]">
+          <div className="text-[14px] leading-[1.6] text-[var(--text-secondary)]">
             <strong className="text-[var(--text)]">
-              {t('Hypothetical Exploration Only — Zero Personal Data Stored:', 'Hanya Eksplorasi Hipotetis — Tanpa Penyimpanan Data Pribadi:')}
+              {t('Hypothetical exploration only (zero personal data stored):', 'Hanya eksplorasi hipotetis (tanpa penyimpanan data pribadi):')}
             </strong>{' '}
             {t(
               'Do not enter personal identifiers. Descriptive probability ranges (0.20 and 0.35) are not clinical thresholds, never classify anyone as safe or depressed, and must never guide treatment or referrals.',
@@ -230,7 +232,7 @@ export function ScreeningLabPage() {
           aria-selected={activeTab === 'presets'}
           onClick={() => setActiveTab('presets')}
           className={[
-            'min-h-[40px] rounded-[8px] px-4 py-2 text-[13.5px] font-medium transition-colors cursor-pointer',
+            'min-h-10 rounded-[8px] px-4 py-2 text-[14px] font-medium transition-colors cursor-pointer',
             activeTab === 'presets'
               ? 'bg-[var(--brand-primary)] text-[var(--on-primary)] font-semibold'
               : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text)]',
@@ -244,7 +246,7 @@ export function ScreeningLabPage() {
           aria-selected={activeTab === 'custom'}
           onClick={() => setActiveTab('custom')}
           className={[
-            'min-h-[40px] rounded-[8px] px-4 py-2 text-[13.5px] font-medium transition-colors cursor-pointer',
+            'min-h-10 rounded-[8px] px-4 py-2 text-[14px] font-medium transition-colors cursor-pointer',
             activeTab === 'custom'
               ? 'bg-[var(--brand-primary)] text-[var(--on-primary)] font-semibold'
               : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text)]',
@@ -278,7 +280,7 @@ export function ScreeningLabPage() {
                   ].join(' ')}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[14.5px] font-semibold text-[var(--text)]">
+                    <span className="text-[15px] font-semibold text-[var(--text)]">
                       {copy?.name ?? example.name}
                     </span>
                     <span className="font-mono-num text-[13px] font-semibold text-[var(--accent)]">
@@ -303,8 +305,8 @@ export function ScreeningLabPage() {
 
           <div className="space-y-5">
             <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
-              <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                {t('Model Output on Recorded Survey Outcome', 'Keluaran Model pada Luaran Survei Tercatat')}
+              <p className="text-[12px] font-medium text-[var(--text-muted)]">
+                {t('Model output on recorded survey outcome', 'Keluaran model pada luaran survei tercatat')}
               </p>
               <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-[20px] font-bold text-[var(--text)]">
@@ -577,8 +579,8 @@ export function ScreeningLabPage() {
 
           {/* Live API Output Panel */}
           <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
-            <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-              {t('Live Render API Response', 'Respons API Render Live')}
+            <p className="text-[12px] font-medium text-[var(--text-muted)]">
+              {t('Live Render API response', 'Respons API Render live')}
             </p>
             {customResult ? (
               <div className="mt-3 space-y-4">
@@ -606,11 +608,11 @@ export function ScreeningLabPage() {
                   </div>
                 ) : null}
 
-                <div className="border-t border-[var(--border)] pt-3 text-[12.5px] text-[var(--text-muted)] space-y-1">
+                <div className="border-t border-[var(--border)] pt-3 text-[12px] text-[var(--text-muted)] space-y-1">
                   <p>
                     {t(
-                      'Output reflects calibrated Random Forest behavior on the recorded survey outcome—not a clinical screening or personal risk verdict.',
-                      'Keluaran mencerminkan perilaku Random Forest terkalibrasi pada luaran survei tercatat—bukan skrining klinis atau penilaian risiko pribadi.',
+                      'Output reflects calibrated Random Forest behavior on the recorded survey outcome, not a clinical screening or personal risk verdict.',
+                      'Keluaran mencerminkan perilaku Random Forest terkalibrasi pada luaran survei tercatat, bukan skrining klinis atau penilaian risiko pribadi.',
                     )}
                   </p>
                 </div>
