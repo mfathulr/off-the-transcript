@@ -1,7 +1,9 @@
-import { useState } from 'react'
-import { AlertTriangle, ShieldAlert } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AlertTriangle, RefreshCw, ShieldAlert } from 'lucide-react'
 import { DescriptiveSpectrum } from '@/components/ResearchCharts'
+import { useApiStatus } from '@/context/ApiStatusContext'
 import { useLanguage } from '@/context/LanguageContext'
+import { fetchSyntheticBehavior } from '@/lib/api'
 import { SYNTHETIC_EXAMPLES, observatory } from '@/lib/researchData'
 
 const PROFILE_COPY_ID: Record<
@@ -52,7 +54,9 @@ const PROFILE_COPY_ID: Record<
 
 export function ScreeningLabPage() {
   const { lang, t } = useLanguage()
+  const { state: apiState, elapsedSec, wakeApi } = useApiStatus()
   const [selectedId, setSelectedId] = useState<string>(SYNTHETIC_EXAMPLES[0].id)
+  const [liveVerifiedId, setLiveVerifiedId] = useState<string | null>(null)
 
   const selected =
     SYNTHETIC_EXAMPLES.find((item) => item.id === selectedId) ?? SYNTHETIC_EXAMPLES[0]
@@ -60,13 +64,29 @@ export function ScreeningLabPage() {
   const isId = lang === 'id'
   const selCopy = isId ? PROFILE_COPY_ID[selected.id] : null
 
+  useEffect(() => {
+    if (apiState !== 'online' && apiState !== 'degraded') {
+      setLiveVerifiedId(null)
+      return
+    }
+    let cancelled = false
+    void fetchSyntheticBehavior(selectedId).then((res) => {
+      if (!cancelled && res.data?.prediction) {
+        setLiveVerifiedId(selectedId)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [apiState, selectedId])
+
   return (
     <div className="w-full px-4 py-8 md:px-6 md:py-10 lg:px-8">
       <div className="max-w-[74ch]">
         <p className="text-[13px] font-semibold text-[var(--accent)]">
           {t(
-            'Model Behavior Explorer · Predefined Synthetic Profiles',
-            'Eksplorasi Perilaku Model · Profil Sintetis Terdefinisi',
+            'Behavior Explorer · Predefined Synthetic Profiles',
+            'Eksplorasi Model · Profil Sintetis Terdefinisi',
           )}
         </p>
         <h1 className="mt-2 text-[30px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--text)] md:text-[36px]">
@@ -80,8 +100,58 @@ export function ScreeningLabPage() {
         </p>
       </div>
 
+      {/* Live API Connection Strip */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[13px]">
+        <div className="flex items-center gap-2.5 text-[var(--text-secondary)]">
+          <span
+            className={[
+              'h-2.5 w-2.5 rounded-full',
+              apiState === 'online'
+                ? 'bg-[var(--success)]'
+                : apiState === 'waking' || apiState === 'checking' || apiState === 'degraded'
+                  ? 'bg-[var(--warning)] animate-pulse'
+                  : 'bg-[var(--text-muted)]',
+            ].join(' ')}
+            aria-hidden="true"
+          />
+          <span>
+            {apiState === 'online'
+              ? liveVerifiedId === selectedId
+                ? t(
+                    'Connected to live Render API (synthetic profile verified via /api/demo/behavior).',
+                    'Terhubung ke API Render live (profil sintetis terverifikasi lewat /api/demo/behavior).',
+                  )
+                : t('Connected to live Render API.', 'Terhubung ke API Render live.')
+              : apiState === 'waking'
+                ? t(
+                    `Waking idle Render Free API (${elapsedSec}s)... Precomputed verified examples remain visible below.`,
+                    `Sedang mengaktifkan API Render Free (${elapsedSec} dtk)... Contoh terverifikasi tetap tampil di bawah.`,
+                  )
+                : apiState === 'degraded'
+                  ? t(
+                      'Render API is awake (checksum sync pending redeploy). Showing verified static examples.',
+                      'API Render aktif (menunggu redeploy sinkronisasi checksum). Menampilkan contoh terverifikasi.',
+                    )
+                  : t(
+                      'Render Free API is currently idle. Showing verified precomputed examples—click to wake the live API.',
+                      'API Render Free sedang siaga/idle. Menampilkan contoh terverifikasi—klik untuk mengaktifkan API live.',
+                    )}
+          </span>
+        </div>
+        {apiState === 'idle' ? (
+          <button
+            type="button"
+            onClick={() => void wakeApi()}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[8px] bg-[var(--brand-primary)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--on-primary)] hover:bg-[var(--brand-primary-hover)] transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('Wake Render API', 'Aktifkan API Render')}
+          </button>
+        ) : null}
+      </div>
+
       {/* Non-Clinical & Synthetic Distinction Notice */}
-      <div className="mt-6 rounded-[12px] border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
+      <div className="mt-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
         <div className="flex items-start gap-3">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <div className="text-[13.5px] leading-[1.6] text-[var(--text-secondary)]">
@@ -112,7 +182,7 @@ export function ScreeningLabPage() {
                 type="button"
                 onClick={() => setSelectedId(example.id)}
                 className={[
-                  'w-full rounded-[12px] border p-4 text-left transition-colors',
+                  'w-full rounded-[12px] border p-4 text-left transition-colors cursor-pointer',
                   active
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]/35'
                     : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]',
@@ -185,20 +255,20 @@ export function ScreeningLabPage() {
               <ul className="mt-2 list-disc space-y-1.5 pl-5">
                 <li>
                   {t(
-                    'Internal 3×5×3 complete-procedure nested CV: AP 0.503, ROC-AUC 0.744, Brier 0.1679, BSS 0.146, Log loss 0.5012.',
-                    'Nested CV internal 3×5×3 prosedur lengkap: AP 0,503, ROC-AUC 0,744, Brier 0,1679, BSS 0,146, Log loss 0,5012.',
+                    'Internal validation performance: AP 0.503, ROC-AUC 0.744, Brier 0.1679, BSS 0.146, Log loss 0.5012.',
+                    'Performa validasi internal: AP 0,503, ROC-AUC 0,744, Brier 0,1679, BSS 0,146, Log loss 0,5012.',
                   )}
                 </li>
                 <li>
                   {t(
-                    `Subgroup failure mode: Among ${sub.positive_n} positive survey observations in the In a Relationship subgroup, Random Forest identified 0 at 0.50 across all ${sub.repeat_count_same_result} repeats.`,
-                    `Mode kegagalan subgrup: Di antara ${sub.positive_n} observasi survei positif pada subgrup In a Relationship, Random Forest mendeteksi 0 kasus pada ambang 0,50 di seluruh ${sub.repeat_count_same_result} pengulangan.`,
+                    `Subgroup blind spot: Among ${sub.positive_n} positive survey observations in the In a Relationship subgroup, Random Forest detected 0 at 0.50 across all ${sub.repeat_count_same_result} repeats.`,
+                    `Titik lemah subgrup: Di antara ${sub.positive_n} observasi survei positif pada subgrup In a Relationship, Random Forest mendeteksi 0 kasus pada ambang 0,50 di seluruh ${sub.repeat_count_same_result} pengulangan.`,
                   )}
                 </li>
                 <li>
                   {t(
-                    'Positive survey labels also occur below 0.20, and no external evaluation has been performed.',
-                    'Label survei positif juga muncul di bawah 0,20, dan belum ada evaluasi eksternal yang dilakukan.',
+                    'Positive survey labels also occur below 0.20, and independent external validation has not been performed.',
+                    'Label survei positif juga muncul di bawah 0,20, dan validasi eksternal independen belum dilakukan.',
                   )}
                 </li>
               </ul>

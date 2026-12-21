@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowUpRight, Menu, Moon, RefreshCw, Sun, X } from 'lucide-react'
+import { useApiStatus } from '@/context/ApiStatusContext'
 import { useLanguage } from '@/context/LanguageContext'
 import { useTheme } from '@/context/ThemeContext'
 import { PORTFOLIO_URL, REPO_URL } from '@/lib/api'
@@ -10,13 +11,14 @@ export function Layout({ children }: { children: ReactNode }) {
   const mobileMenuBtnRef = useRef<HTMLButtonElement | null>(null)
   const { theme, toggleTheme } = useTheme()
   const { lang, setLang, t } = useLanguage()
+  const { state: apiState, elapsedSec, wakeApi, checkNow } = useApiStatus()
   const location = useLocation()
 
   const navItems = [
     { to: '/', label: t('Overview', 'Ringkasan'), end: true },
-    { to: '/observatory', label: t('Model Dossier', 'Dossier Model'), end: false },
-    { to: '/explorer', label: t('Segmentation & Audits', 'Segmentasi & Audit'), end: false },
-    { to: '/lab', label: t('Behavior Explorer', 'Eksplorasi Model'), end: false },
+    { to: '/model', label: t('Model Insights', 'Analisis Model'), end: false },
+    { to: '/cohorts', label: t('Cohorts & Audits', 'Kohort & Audit'), end: false },
+    { to: '/behavior', label: t('Behavior Explorer', 'Eksplorasi Model'), end: false },
   ]
 
   useEffect(() => {
@@ -40,6 +42,32 @@ export function Layout({ children }: { children: ReactNode }) {
     theme === 'dark'
       ? t('Switch to light theme', 'Ganti ke tema terang')
       : t('Switch to dark theme', 'Ganti ke tema gelap')
+
+  const apiDot =
+    apiState === 'online'
+      ? 'bg-[var(--success)]'
+      : apiState === 'waking' || apiState === 'checking' || apiState === 'degraded'
+        ? 'bg-[var(--warning)] animate-pulse'
+        : 'bg-[var(--text-muted)]'
+
+  const apiLabel =
+    apiState === 'online'
+      ? t('API Online', 'API Aktif')
+      : apiState === 'waking'
+        ? t(`Waking API (${elapsedSec}s)`, `Mengaktifkan API (${elapsedSec}s)`)
+        : apiState === 'checking'
+          ? t('Checking API...', 'Mengecek API...')
+          : apiState === 'degraded'
+            ? t('API Awake (Syncing)', 'API Aktif (Sinkronisasi)')
+            : t('API Idle · Wake', 'API Siaga · Aktifkan')
+
+  const handleApiClick = () => {
+    if (apiState === 'online' || apiState === 'degraded') {
+      void checkNow()
+    } else if (apiState === 'idle') {
+      void wakeApi()
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)] transition-colors duration-150">
@@ -95,13 +123,26 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="hidden lg:flex items-center gap-2.5">
-            <Link
-              to="/observatory?tab=limitations"
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[12px] font-medium text-[var(--text-secondary)] no-underline hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors duration-150"
+            <button
+              type="button"
+              onClick={handleApiClick}
+              disabled={apiState === 'waking' || apiState === 'checking'}
+              title={
+                apiState === 'idle'
+                  ? t(
+                      'Render Free API sleeps when idle. Click to wake it up (~30-60s).',
+                      'API Render Free tidur saat tidak dipakai. Klik untuk mengaktifkan (~30-60 dtk).',
+                    )
+                  : t('Click to re-check Render API status', 'Klik untuk cek ulang status API Render')
+              }
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[12px] font-medium text-[var(--text)] hover:border-[var(--border-strong)] disabled:opacity-75 transition-colors duration-150 cursor-pointer"
             >
-              <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-              <span>{t('Aggregate-Only · Non-Clinical', 'Agregat · Non-Klinis')}</span>
-            </Link>
+              <span className={`h-2 w-2 rounded-full ${apiDot}`} aria-hidden="true" />
+              <span>{apiLabel}</span>
+              {apiState === 'idle' ? (
+                <RefreshCw className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
+              ) : null}
+            </button>
 
             <div
               role="group"
@@ -229,10 +270,15 @@ export function Layout({ children }: { children: ReactNode }) {
                 </NavLink>
               ))}
               <div className="mt-3 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-[13px]">
-                <span className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
-                  <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                  {t('Aggregate-Only · Non-Clinical', 'Agregat · Non-Klinis')}
-                </span>
+                <button
+                  type="button"
+                  onClick={handleApiClick}
+                  disabled={apiState === 'waking' || apiState === 'checking'}
+                  className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[12px] font-medium text-[var(--text)]"
+                >
+                  <span className={`h-2 w-2 rounded-full ${apiDot}`} aria-hidden="true" />
+                  <span>{apiLabel}</span>
+                </button>
                 <div className="flex items-center gap-4">
                   {PORTFOLIO_URL ? (
                     <a
@@ -269,14 +315,14 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className="font-display text-[17px] font-bold text-[var(--text)]">off the transcript.</span>
             <span className="text-[12.5px] text-[var(--text-muted)]">
               {t(
-                'Independent student mental health data science study. Evaluated via internal 3×5×3 nested CV; not a clinical or diagnostic instrument.',
-                'Studi sains data independen tentang kesehatan mental mahasiswa. Dievaluasi dengan nested CV internal 3×5×3; bukan instrumen klinis atau diagnostik.',
+                'Independent data science study of university student mental health. Educational research showcase—not a clinical or diagnostic tool.',
+                'Studi sains data independen mengenai kesehatan mental mahasiswa. Showcase riset edukatif—bukan alat klinis atau diagnostik.',
               )}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-4 md:gap-6">
             <Link
-              to="/observatory?tab=limitations"
+              to="/model?tab=governance"
               className="inline-flex min-h-[44px] items-center text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline font-medium transition-colors duration-150"
             >
               {t('Limitations & Governance', 'Batasan & Tata Kelola')}
