@@ -1,4 +1,9 @@
-# Minimal FastAPI runtime dependencies for canonical aggregate-only research observatory
+# FastAPI + canonical sigmoid-calibrated Random Forest runtime for Render Free (512 MB RAM)
 fastapi>=0.115,<1
 pydantic>=2.8,<3
 uvicorn[standard]>=0.30,<1
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.5,<2
+joblib>=1.3

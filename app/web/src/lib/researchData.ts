@@ -28,10 +28,12 @@ export interface FeatureAblationRow {
 }
 
 export interface CalibrationReliabilityPoint {
-  bin_center: number
-  mean_predicted: number
+  bin: number
+  mean_probability: number
   observed_rate: number
+  observed_rate_ci_95: [number, number]
   n: number
+  positive_n: number
 }
 
 export interface SubgroupRow {
@@ -152,10 +154,7 @@ export interface CanonicalObservatory {
       string,
       Record<'native' | 'sigmoid' | 'isotonic', { average_precision: number; brier_score: number; log_loss: number }>
     >
-    reliability_repeat_0: Record<
-      string,
-      Record<'native' | 'sigmoid' | 'isotonic', CalibrationReliabilityPoint[]>
-    >
+    reliability_repeat_0: Record<string, CalibrationReliabilityPoint[]>
     reliability_note: string
   }
   learning_curve: {
@@ -164,10 +163,9 @@ export interface CanonicalObservatory {
     fold_identity: string
     rows: Array<{
       fraction: number
-      train_n: number
+      n_train: number
       train_ap: number
       validation_ap: number
-      validation_brier: number
     }>
     scope: string
     interpretation: string
@@ -175,10 +173,11 @@ export interface CanonicalObservatory {
   regularization_context: {
     source_phase: string
     rf_sweep: Array<{
-      setting: string
-      train_ap: number
-      val_ap: number
-      train_val_gap: number
+      config: string
+      train_pr_auc: number
+      val_pr_auc: number
+      pr_auc_gap: number
+      val_roc_auc: number
     }>
   }
   explainability: {
@@ -188,9 +187,9 @@ export interface CanonicalObservatory {
       rows: Array<{
         feature: string
         ap_drop_mean: number
-        ap_drop_sd: number
+        ap_drop_fold_sd: number
         brier_increase_mean: number
-        top_three_repeats: number
+        top_three_repeats: number | null
       }>
       single_feature_rank_by_repeat: Record<string, string[]>
     }
@@ -198,8 +197,8 @@ export interface CanonicalObservatory {
       scope: string
       representative_functions: Array<{
         term: string
-        importance_mean_abs: number
-        representative_points: Array<{ bin: string; score: number }>
+        representative_points: Array<{ level_or_interval: string; centered_log_odds_effect: number }>
+        sampling_note?: string
       }>
     }
   }

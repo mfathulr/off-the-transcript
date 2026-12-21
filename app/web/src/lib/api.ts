@@ -68,6 +68,19 @@ export async function pingApiHealth(
   }
 }
 
+export interface HypotheticalScenarioFeatures {
+  Gender: 'Female' | 'Male'
+  Age: number
+  Family_background: 'Lower Middle class' | 'Middle class' | 'Rich class'
+  Relationship_status: 'Single' | 'In a Relationship' | 'Complicated'
+  Marital_status: 'Unmarried' | 'Married' | 'Separated'
+  Living_style: 'Bachelor' | 'Family'
+  Current_semester: number
+  CGPA: number
+  friend_circle: 'No' | 'Yes'
+  Cost_without_study: number
+}
+
 export async function fetchSyntheticBehavior(
   profileId: string,
 ): Promise<{ data: SyntheticBehaviorResponse | null; error: string | null }> {
@@ -90,6 +103,44 @@ export async function fetchSyntheticBehavior(
     return {
       data: null,
       error: err instanceof Error ? err.message : 'Unable to reach observatory API.',
+    }
+  }
+}
+
+export async function fetchCustomScenarioBehavior(
+  features: HypotheticalScenarioFeatures,
+): Promise<{ data: SyntheticBehaviorResponse | null; error: string | null }> {
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/api/demo/behavior`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features }),
+      },
+      25000,
+    )
+    if (!res.ok) {
+      let detail = `API returned HTTP ${res.status}.`
+      try {
+        const body = (await res.json()) as { detail?: string }
+        if (body?.detail) detail = String(body.detail)
+      } catch {
+        // ignore parse error
+      }
+      return { data: null, error: detail }
+    }
+    const data = (await res.json()) as SyntheticBehaviorResponse
+    return { data, error: null }
+  } catch (err) {
+    return {
+      data: null,
+      error:
+        err instanceof Error && err.name === 'AbortError'
+          ? 'Request timed out. The Render Free API may be waking up—please retry.'
+          : err instanceof Error
+            ? err.message
+            : 'Unable to reach Render API.',
     }
   }
 }

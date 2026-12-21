@@ -44,8 +44,8 @@ def test_model_metadata_presents_complete_procedure_and_historical_separately():
     m_data = meta.json()
     assert m_data["validated"] is False
     assert m_data["external_validation_performed"] is False
-    assert m_data["inference_enabled"] is False
-    assert m_data["screening_mode"] == "synthetic_behavior_examples_only"
+    assert m_data["inference_enabled"] is True
+    assert m_data["screening_mode"] == "hypothetical_behavior_explorer"
 
     metrics = m_data["metrics"]
     assert round(metrics["complete_cv_average_precision"], 3) == 0.503
@@ -76,8 +76,8 @@ def test_synthetic_behavior_examples_and_arbitrary_inference_disabled():
     assert data["prediction"]["descriptive_range_key"] == "lower"
     assert "134" in data["prediction"]["subgroup_warning"]
 
-    # Arbitrary personal feature submission must be rejected
-    rejected = client.post(
+    # Custom hypothetical 10-feature scenario via canonical model artifact
+    custom = client.post(
         "/api/demo/behavior",
         json={
             "features": {
@@ -88,13 +88,19 @@ def test_synthetic_behavior_examples_and_arbitrary_inference_disabled():
                 "Marital_status": "Unmarried",
                 "Living_style": "Bachelor",
                 "Current_semester": 5,
-                "CGPA": 2.85,
+                "CGPA": 2.75,
                 "friend_circle": "No",
-                "Cost_without_study": 14500,
+                "Cost_without_study": 15000,
             }
         },
     )
-    assert rejected.status_code == 403
+    assert custom.status_code == 200
+    c_data = custom.json()
+    assert c_data["status"] == "hypothetical_model_behavior"
+    assert c_data["personalized_screening_enabled"] is False
+    assert c_data["clinical_diagnosis"] is False
+    assert c_data["prediction"]["descriptive_range_key"] == "elevated"
+    assert 0.0 <= c_data["prediction"]["probability"] <= 1.0
 
     missing = client.post("/api/demo/behavior", json={"profile_id": "nonexistent_student"})
     assert missing.status_code == 404

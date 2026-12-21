@@ -105,30 +105,35 @@ def demo_profiles() -> DemoProfilesResponse:
 
 
 @app.post("/api/demo/behavior", response_model=SyntheticBehaviorResponse, tags=["examples"])
-async def demo_behavior(request: Request) -> SyntheticBehaviorResponse:
-    try:
-        payload = await request.json()
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid JSON request body.")
-
-    if not isinstance(payload, dict) or "features" in payload:
-        raise HTTPException(
-            status_code=403,
-            detail=(
-                "Arbitrary personal feature inference is disabled. Off the Transcript is an "
-                "exploratory research observatory, not a personal screening or diagnostic instrument. "
-                "Select a predefined synthetic example profile_id instead."
+def demo_behavior(req: SyntheticBehaviorRequest) -> SyntheticBehaviorResponse:
+    if req.features is not None:
+        result = data_access.predict_hypothetical_scenario(req.features.model_dump())
+        if result is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Canonical research model artifact is currently unavailable.",
+            )
+        return SyntheticBehaviorResponse(
+            status="hypothetical_model_behavior",
+            inference_enabled=True,
+            personalized_screening_enabled=False,
+            clinical_diagnosis=False,
+            prediction=result,
+            profile_id=req.profile_id or "custom_hypothetical",
+            message=(
+                "Model behavior output on a hypothetical scenario for the recorded survey outcome "
+                "(educational research demonstration only; not a clinical assessment)."
             ),
         )
 
-    req = SyntheticBehaviorRequest(**payload)
+    assert req.profile_id is not None
     result = data_access.synthetic_behavior(req.profile_id)
     if result is None:
         raise HTTPException(status_code=404, detail="Predefined synthetic example profile not found.")
 
     return SyntheticBehaviorResponse(
         status="synthetic_model_behavior",
-        inference_enabled=False,
+        inference_enabled=True,
         personalized_screening_enabled=False,
         clinical_diagnosis=False,
         prediction=result,

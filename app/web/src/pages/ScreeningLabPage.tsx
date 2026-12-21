@@ -1,10 +1,33 @@
-import { useEffect, useState } from 'react'
-import { AlertTriangle, RefreshCw, ShieldAlert } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { AlertTriangle, Play, RefreshCw, RotateCcw, ShieldAlert } from 'lucide-react'
 import { DescriptiveSpectrum } from '@/components/ResearchCharts'
 import { useApiStatus } from '@/context/ApiStatusContext'
 import { useLanguage } from '@/context/LanguageContext'
-import { fetchSyntheticBehavior } from '@/lib/api'
+import {
+  fetchCustomScenarioBehavior,
+  fetchSyntheticBehavior,
+  type HypotheticalScenarioFeatures,
+  type SyntheticBehaviorPayload,
+} from '@/lib/api'
 import { SYNTHETIC_EXAMPLES, observatory } from '@/lib/researchData'
+
+type ExplorerTab = 'presets' | 'custom'
+
+const DEFAULT_CUSTOM_SCENARIO: HypotheticalScenarioFeatures = {
+  Gender: 'Female',
+  Age: 21,
+  Family_background: 'Middle class',
+  Relationship_status: 'Single',
+  Marital_status: 'Unmarried',
+  Living_style: 'Bachelor',
+  Current_semester: 5,
+  CGPA: 3.15,
+  friend_circle: 'Yes',
+  Cost_without_study: 11000,
+}
+
+const FIELD_CLS =
+  'mt-1.5 min-h-[42px] w-full rounded-[6px] border border-[var(--border-strong)]/60 bg-[var(--surface)] px-3 py-2 text-[14px] text-[var(--text)] focus:border-[var(--focus)] focus:outline-none'
 
 const PROFILE_COPY_ID: Record<
   string,
@@ -55,8 +78,15 @@ const PROFILE_COPY_ID: Record<
 export function ScreeningLabPage() {
   const { lang, t } = useLanguage()
   const { state: apiState, elapsedSec, wakeApi } = useApiStatus()
+  const [activeTab, setActiveTab] = useState<ExplorerTab>('presets')
   const [selectedId, setSelectedId] = useState<string>(SYNTHETIC_EXAMPLES[0].id)
   const [liveVerifiedId, setLiveVerifiedId] = useState<string | null>(null)
+
+  // Custom hypothetical scenario state
+  const [form, setForm] = useState<HypotheticalScenarioFeatures>(DEFAULT_CUSTOM_SCENARIO)
+  const [customLoading, setCustomLoading] = useState(false)
+  const [customError, setCustomError] = useState<string | null>(null)
+  const [customResult, setCustomResult] = useState<SyntheticBehaviorPayload | null>(null)
 
   const selected =
     SYNTHETIC_EXAMPLES.find((item) => item.id === selectedId) ?? SYNTHETIC_EXAMPLES[0]
@@ -80,22 +110,41 @@ export function ScreeningLabPage() {
     }
   }, [apiState, selectedId])
 
+  const handleCustomSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    setCustomLoading(true)
+    setCustomError(null)
+    const res = await fetchCustomScenarioBehavior(form)
+    setCustomLoading(false)
+    if (res.error || !res.data?.prediction) {
+      setCustomError(
+        res.error ??
+          t(
+            'Unable to reach the live Render API. Click "Wake Render API" above and try again.',
+            'Tidak dapat menghubungi API Render live. Klik "Aktifkan API Render" di atas lalu coba lagi.',
+          ),
+      )
+      return
+    }
+    setCustomResult(res.data.prediction)
+  }
+
   return (
     <div className="w-full px-4 py-8 md:px-6 md:py-10 lg:px-8">
       <div className="max-w-[74ch]">
         <p className="text-[13px] font-semibold text-[var(--accent)]">
           {t(
-            'Behavior Explorer · Predefined Synthetic Profiles',
-            'Eksplorasi Model · Profil Sintetis Terdefinisi',
+            'Behavior Explorer · Synthetic Profiles & Hypothetical Scenarios',
+            'Eksplorasi Model · Profil Sintetis & Skenario Hipotetis',
           )}
         </p>
         <h1 className="mt-2 text-[30px] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--text)] md:text-[36px]">
-          {t('Synthetic Model Behavior Explorer', 'Eksplorasi Perilaku Model Sintetis')}
+          {t('Model Behavior Explorer', 'Eksplorasi Perilaku Model')}
         </h1>
         <p className="mt-3 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
           {t(
-            'Personalized depression screening and arbitrary personal input are intentionally disabled. Select one of four fictional student profiles below to inspect how the final sigmoid-calibrated Random Forest responds across different social and academic contexts.',
-            'Skrining depresi personal dan pengajuan data pribadi sembarang sengaja dinonaktifkan. Pilih salah satu dari empat profil mahasiswa fiktif di bawah untuk melihat bagaimana model akhir Random Forest terkalibrasi sigmoid merespons variasi konteks sosial dan akademik.',
+            'Inspect how the final sigmoid-calibrated Random Forest responds across predefined synthetic profiles or your own hypothetical 10-feature scenario via the live Render API. Built strictly for research transparency—never for personal screening or clinical diagnosis.',
+            'Amati bagaimana model akhir Random Forest terkalibrasi sigmoid merespons profil sintetis maupun skenario hipotetis 10 fitur melalui API Render live. Dirancang khusus untuk transparansi riset—bukan untuk skrining personal atau diagnosis klinis.',
           )}
         </p>
       </div>
@@ -116,25 +165,28 @@ export function ScreeningLabPage() {
           />
           <span>
             {apiState === 'online'
-              ? liveVerifiedId === selectedId
+              ? liveVerifiedId === selectedId && activeTab === 'presets'
                 ? t(
-                    'Connected to live Render API (synthetic profile verified via /api/demo/behavior).',
-                    'Terhubung ke API Render live (profil sintetis terverifikasi lewat /api/demo/behavior).',
+                    'Connected to live Render API (verified via /api/demo/behavior).',
+                    'Terhubung ke API Render live (terverifikasi lewat /api/demo/behavior).',
                   )
-                : t('Connected to live Render API.', 'Terhubung ke API Render live.')
+                : t(
+                    'Connected to live Render API — ready for hypothetical scenario scoring.',
+                    'Terhubung ke API Render live — siap menjalankan skenario hipotetis.',
+                  )
               : apiState === 'waking'
                 ? t(
-                    `Waking idle Render Free API (${elapsedSec}s)... Precomputed verified examples remain visible below.`,
-                    `Sedang mengaktifkan API Render Free (${elapsedSec} dtk)... Contoh terverifikasi tetap tampil di bawah.`,
+                    `Waking idle Render Free API (${elapsedSec}s)...`,
+                    `Sedang mengaktifkan API Render Free (${elapsedSec} dtk)...`,
                   )
                 : apiState === 'degraded'
                   ? t(
-                      'Render API is awake (checksum sync pending redeploy). Showing verified static examples.',
-                      'API Render aktif (menunggu redeploy sinkronisasi checksum). Menampilkan contoh terverifikasi.',
+                      'Render API is awake (push latest backend commit to sync checksums).',
+                      'API Render aktif (push commit backend terbaru untuk sinkronisasi checksum).',
                     )
                   : t(
-                      'Render Free API is currently idle. Showing verified precomputed examples—click to wake the live API.',
-                      'API Render Free sedang siaga/idle. Menampilkan contoh terverifikasi—klik untuk mengaktifkan API live.',
+                      'Render Free API is currently idle. Click to wake it before running custom scenarios.',
+                      'API Render Free sedang siaga/idle. Klik untuk mengaktifkan sebelum menjalankan skenario kustom.',
                     )}
           </span>
         </div>
@@ -150,132 +202,430 @@ export function ScreeningLabPage() {
         ) : null}
       </div>
 
-      {/* Non-Clinical & Synthetic Distinction Notice */}
+      {/* Non-Clinical & Privacy Notice */}
       <div className="mt-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
         <div className="flex items-start gap-3">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           <div className="text-[13.5px] leading-[1.6] text-[var(--text-secondary)]">
             <strong className="text-[var(--text)]">
-              {t('Synthetic Examples Only — Not Survey Observations:', 'Hanya Contoh Sintetis — Bukan Observasi Survei:')}
+              {t('Hypothetical Exploration Only — Zero Personal Data Stored:', 'Hanya Eksplorasi Hipotetis — Tanpa Penyimpanan Data Pribadi:')}
             </strong>{' '}
             {t(
-              'These profiles are fictional illustrations of model output behavior on the recorded survey outcome. Descriptive probability ranges (0.20 and 0.35) are not clinical thresholds, never classify anyone as safe or depressed, and must never guide treatment or referrals.',
-              'Profil ini adalah ilustrasi fiktif atas perilaku keluaran model terhadap luaran survei tercatat. Rentang probabilitas deskriptif (0,20 dan 0,35) bukan ambang klinis, tidak mengklasifikasikan siapa pun sebagai aman atau depresi, dan tidak boleh digunakan untuk rekomendasi perawatan atau rujukan.',
+              'Do not enter personal identifiers. Descriptive probability ranges (0.20 and 0.35) are not clinical thresholds, never classify anyone as safe or depressed, and must never guide treatment or referrals.',
+              'Jangan masukkan identitas pribadi. Rentang probabilitas deskriptif (0,20 dan 0,35) bukan ambang klinis, tidak mengklasifikasikan siapa pun sebagai aman atau depresi, dan tidak boleh memandu perawatan atau rujukan.',
             )}
           </div>
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-        {/* Left: Predefined Synthetic Profile Selector */}
-        <div className="space-y-3">
-          <h2 className="text-[16px] font-semibold text-[var(--text)]">
-            {t('Select a Synthetic Profile', 'Pilih Profil Sintetis')}
-          </h2>
-          {SYNTHETIC_EXAMPLES.map((example) => {
-            const active = example.id === selected.id
-            const copy = isId ? PROFILE_COPY_ID[example.id] : null
-            const contextMap = copy?.context ?? example.context
-            return (
-              <button
-                key={example.id}
-                type="button"
-                onClick={() => setSelectedId(example.id)}
-                className={[
-                  'w-full rounded-[12px] border p-4 text-left transition-colors cursor-pointer',
-                  active
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]/35'
-                    : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]',
-                ].join(' ')}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[14.5px] font-semibold text-[var(--text)]">
-                    {copy?.name ?? example.name}
-                  </span>
-                  <span className="font-mono-num text-[13px] font-semibold text-[var(--accent)]">
-                    {example.probabilityPercent.toFixed(1)}%
-                  </span>
-                </div>
-                <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                  {copy?.subtitle ?? example.subtitle}
-                </p>
-                <dl className="mt-2.5 grid grid-cols-1 gap-1 text-[12px] text-[var(--text-muted)] sm:grid-cols-3">
-                  {Object.entries(contextMap).map(([k, v]) => (
-                    <div key={k}>
-                      <dt className="font-medium">{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </button>
-            )
-          })}
-        </div>
+      {/* Subtabs */}
+      <div
+        role="tablist"
+        aria-label={t('Behavior explorer modes', 'Mode eksplorasi model')}
+        className="mt-6 flex flex-wrap gap-2 border-b border-[var(--border)] pb-3"
+      >
+        <button
+          role="tab"
+          type="button"
+          aria-selected={activeTab === 'presets'}
+          onClick={() => setActiveTab('presets')}
+          className={[
+            'min-h-[40px] rounded-[8px] px-4 py-2 text-[13.5px] font-medium transition-colors cursor-pointer',
+            activeTab === 'presets'
+              ? 'bg-[var(--brand-primary)] text-[var(--on-primary)] font-semibold'
+              : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text)]',
+          ].join(' ')}
+        >
+          {t('Synthetic Profiles (4 Presets)', 'Profil Sintetis (4 Contoh)')}
+        </button>
+        <button
+          role="tab"
+          type="button"
+          aria-selected={activeTab === 'custom'}
+          onClick={() => setActiveTab('custom')}
+          className={[
+            'min-h-[40px] rounded-[8px] px-4 py-2 text-[13.5px] font-medium transition-colors cursor-pointer',
+            activeTab === 'custom'
+              ? 'bg-[var(--brand-primary)] text-[var(--on-primary)] font-semibold'
+              : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text)]',
+          ].join(' ')}
+        >
+          {t('Custom Hypothetical Scenario (Live API)', 'Skenario Hipotetis Kustom (API Live)')}
+        </button>
+      </div>
 
-        {/* Right: Model Behavior Output & Limitations */}
-        <div className="space-y-5">
+      {/* SUBTAB 1: Predefined Synthetic Profiles */}
+      {activeTab === 'presets' && (
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="space-y-3">
+            <h2 className="text-[16px] font-semibold text-[var(--text)]">
+              {t('Select a Synthetic Profile', 'Pilih Profil Sintetis')}
+            </h2>
+            {SYNTHETIC_EXAMPLES.map((example) => {
+              const active = example.id === selected.id
+              const copy = isId ? PROFILE_COPY_ID[example.id] : null
+              const contextMap = copy?.context ?? example.context
+              return (
+                <button
+                  key={example.id}
+                  type="button"
+                  onClick={() => setSelectedId(example.id)}
+                  className={[
+                    'w-full rounded-[12px] border p-4 text-left transition-colors cursor-pointer',
+                    active
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)]/35'
+                      : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]',
+                  ].join(' ')}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[14.5px] font-semibold text-[var(--text)]">
+                      {copy?.name ?? example.name}
+                    </span>
+                    <span className="font-mono-num text-[13px] font-semibold text-[var(--accent)]">
+                      {example.probabilityPercent.toFixed(1)}%
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                    {copy?.subtitle ?? example.subtitle}
+                  </p>
+                  <dl className="mt-2.5 grid grid-cols-1 gap-1 text-[12px] text-[var(--text-muted)] sm:grid-cols-3">
+                    {Object.entries(contextMap).map(([k, v]) => (
+                      <div key={k}>
+                        <dt className="font-medium">{k}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="space-y-5">
+            <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
+              <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                {t('Model Output on Recorded Survey Outcome', 'Keluaran Model pada Luaran Survei Tercatat')}
+              </p>
+              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[20px] font-bold text-[var(--text)]">
+                  {selCopy?.name ?? selected.name}
+                </h2>
+                <span className="font-mono-num text-[28px] font-bold text-[var(--accent)]">
+                  {selected.probabilityPercent.toFixed(1)}%
+                </span>
+              </div>
+              <p className="mt-1 text-[13px] font-medium text-[var(--text-secondary)]">
+                {selCopy?.rangeLabel ?? selected.descriptiveRangeLabel}
+              </p>
+
+              <div className="mt-4">
+                <DescriptiveSpectrum probabilityPercent={selected.probabilityPercent} />
+              </div>
+
+              {selected.subgroupWarning ? (
+                <div className="mt-4 rounded-[10px] border border-[var(--warning)]/40 bg-[var(--warning-soft)] p-4">
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]" aria-hidden="true" />
+                    <p className="text-[13px] leading-[1.6] text-[var(--text-secondary)]">
+                      {t(
+                        selected.subgroupWarning,
+                        'Batasan subgrup utama: Di antara 134 observasi berlabel survei positif pada subgrup In a Relationship, Random Forest mendeteksi 0 kasus pada ambang deskriptif tetap 0,50 di seluruh 3 pengulangan. Nilai skor rendah pada subgrup ini mencerminkan perilaku model dan tidak boleh ditafsirkan sebagai ketiadaan tekanan psikologis.',
+                      )}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="mt-4 border-t border-[var(--border)] pt-4 text-[13px] leading-[1.6] text-[var(--text-secondary)]">
+                <p className="font-semibold text-[var(--text)]">
+                  {t('Research Limitations (Always Applicable)', 'Batasan Riset (Selalu Berlaku)')}
+                </p>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                  <li>
+                    {t(
+                      'Internal validation performance: AP 0.503, ROC-AUC 0.744, Brier 0.1679, BSS 0.146, Log loss 0.5012.',
+                      'Performa validasi internal: AP 0,503, ROC-AUC 0,744, Brier 0,1679, BSS 0,146, Log loss 0,5012.',
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      `Subgroup blind spot: Among ${sub.positive_n} positive survey observations in the In a Relationship subgroup, Random Forest detected 0 at 0.50 across all ${sub.repeat_count_same_result} repeats.`,
+                      `Titik lemah subgrup: Di antara ${sub.positive_n} observasi survei positif pada subgrup In a Relationship, Random Forest mendeteksi 0 kasus pada ambang 0,50 di seluruh ${sub.repeat_count_same_result} pengulangan.`,
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      'Positive survey labels also occur below 0.20, and independent external validation has not been performed.',
+                      'Label survei positif juga muncul di bawah 0,20, dan validasi eksternal independen belum dilakukan.',
+                    )}
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SUBTAB 2: Custom Hypothetical Scenario (Live API) */}
+      {activeTab === 'custom' && (
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+          <form
+            onSubmit={handleCustomSubmit}
+            className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-5"
+          >
+            <div>
+              <h2 className="text-[16px] font-semibold text-[var(--text)]">
+                {t('Configure Hypothetical Student Context (10 Predictors)', 'Atur Konteks Mahasiswa Hipotetis (10 Prediktor)')}
+              </h2>
+              <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+                {t(
+                  'Submits directly to POST /api/demo/behavior on Render using the final sigmoid-calibrated Random Forest artifact.',
+                  'Dikirim langsung ke POST /api/demo/behavior di Render menggunakan artefak akhir Random Forest terkalibrasi sigmoid.',
+                )}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('Age (years)', 'Usia (tahun)')}
+                <input
+                  type="number"
+                  min={15}
+                  max={100}
+                  required
+                  value={form.Age}
+                  onChange={(e) => setForm((f) => ({ ...f, Age: Number(e.target.value) }))}
+                  className={FIELD_CLS}
+                />
+              </label>
+
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('Gender', 'Jenis kelamin')}
+                <select
+                  value={form.Gender}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, Gender: e.target.value as HypotheticalScenarioFeatures['Gender'] }))
+                  }
+                  className={FIELD_CLS}
+                >
+                  <option value="Female">{t('Female', 'Perempuan')}</option>
+                  <option value="Male">{t('Male', 'Laki-laki')}</option>
+                </select>
+              </label>
+
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('Relationship status', 'Status hubungan')}
+                <select
+                  value={form.Relationship_status}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      Relationship_status: e.target.value as HypotheticalScenarioFeatures['Relationship_status'],
+                    }))
+                  }
+                  className={FIELD_CLS}
+                >
+                  <option value="Single">{t('Single', 'Lajang')}</option>
+                  <option value="In a Relationship">{t('In a Relationship', 'Menjalin hubungan')}</option>
+                  <option value="Complicated">{t('Complicated', 'Rumit (Complicated)')}</option>
+                </select>
+              </label>
+
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('Active friend circle', 'Lingkar pertemanan aktif')}
+                <select
+                  value={form.friend_circle}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      friend_circle: e.target.value as HypotheticalScenarioFeatures['friend_circle'],
+                    }))
+                  }
+                  className={FIELD_CLS}
+                >
+                  <option value="Yes">{t('Yes', 'Ya')}</option>
+                  <option value="No">{t('No', 'Tidak')}</option>
+                </select>
+              </label>
+
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('CGPA (0.00 – 4.00)', 'IPK (0,00 – 4,00)')}
+                <input
+                  type="number"
+                  min={0}
+                  max={4}
+                  step={0.01}
+                  required
+                  value={form.CGPA}
+                  onChange={(e) => setForm((f) => ({ ...f, CGPA: Number(e.target.value) }))}
+                  className={FIELD_CLS}
+                />
+              </label>
+
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('Current semester (0 – 13)', 'Semester saat ini (0 – 13)')}
+                <input
+                  type="number"
+                  min={0}
+                  max={13}
+                  required
+                  value={form.Current_semester}
+                  onChange={(e) => setForm((f) => ({ ...f, Current_semester: Number(e.target.value) }))}
+                  className={FIELD_CLS}
+                />
+              </label>
+
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('Family economic background', 'Latar belakang ekonomi keluarga')}
+                <select
+                  value={form.Family_background}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      Family_background: e.target.value as HypotheticalScenarioFeatures['Family_background'],
+                    }))
+                  }
+                  className={FIELD_CLS}
+                >
+                  <option value="Lower Middle class">{t('Lower Middle class', 'Menengah bawah')}</option>
+                  <option value="Middle class">{t('Middle class', 'Menengah')}</option>
+                  <option value="Rich class">{t('Rich class', 'Menengah atas')}</option>
+                </select>
+              </label>
+
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('Marital status', 'Status pernikahan')}
+                <select
+                  value={form.Marital_status}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      Marital_status: e.target.value as HypotheticalScenarioFeatures['Marital_status'],
+                    }))
+                  }
+                  className={FIELD_CLS}
+                >
+                  <option value="Unmarried">{t('Unmarried', 'Belum menikah')}</option>
+                  <option value="Married">{t('Married', 'Menikah')}</option>
+                  <option value="Separated">{t('Separated', 'Berpisah')}</option>
+                </select>
+              </label>
+
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('Living arrangement', 'Jenis tempat tinggal')}
+                <select
+                  value={form.Living_style}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      Living_style: e.target.value as HypotheticalScenarioFeatures['Living_style'],
+                    }))
+                  }
+                  className={FIELD_CLS}
+                >
+                  <option value="Bachelor">{t('Bachelor / Independent', 'Mandiri / Kos')}</option>
+                  <option value="Family">{t('Living with family', 'Bersama keluarga')}</option>
+                </select>
+              </label>
+
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                {t('Monthly living cost (BDT)', 'Biaya hidup bulanan (BDT)')}
+                <input
+                  type="number"
+                  min={0}
+                  max={500000}
+                  step={500}
+                  required
+                  value={form.Cost_without_study}
+                  onChange={(e) => setForm((f) => ({ ...f, Cost_without_study: Number(e.target.value) }))}
+                  className={FIELD_CLS}
+                />
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="submit"
+                disabled={customLoading}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[8px] bg-[var(--brand-primary)] px-5 py-2.5 text-[14px] font-semibold text-[var(--on-primary)] hover:bg-[var(--brand-primary-hover)] disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                <Play className="h-4 w-4" aria-hidden="true" />
+                {customLoading
+                  ? t('Scoring via Render API...', 'Menghitung lewat API Render...')
+                  : t('Run Hypothetical Scenario', 'Jalankan Skenario Hipotetis')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setForm(DEFAULT_CUSTOM_SCENARIO)
+                  setCustomResult(null)
+                  setCustomError(null)
+                }}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-[13.5px] font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                {t('Reset', 'Reset')}
+              </button>
+            </div>
+
+            {customError ? (
+              <div className="rounded-[8px] border border-[var(--danger)]/40 bg-[var(--danger-soft)] p-3 text-[13px] text-[var(--danger)]">
+                {customError}
+              </div>
+            ) : null}
+          </form>
+
+          {/* Live API Output Panel */}
           <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5">
             <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-              {t('Model Output on Recorded Survey Outcome', 'Keluaran Model pada Luaran Survei Tercatat')}
+              {t('Live Render API Response', 'Respons API Render Live')}
             </p>
-            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[20px] font-bold text-[var(--text)]">
-                {selCopy?.name ?? selected.name}
-              </h2>
-              <span className="font-mono-num text-[28px] font-bold text-[var(--accent)]">
-                {selected.probabilityPercent.toFixed(1)}%
-              </span>
-            </div>
-            <p className="mt-1 text-[13px] font-medium text-[var(--text-secondary)]">
-              {selCopy?.rangeLabel ?? selected.descriptiveRangeLabel}
-            </p>
+            {customResult ? (
+              <div className="mt-3 space-y-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-[18px] font-bold text-[var(--text)]">
+                    {t('Hypothetical Scenario Output', 'Keluaran Skenario Hipotetis')}
+                  </h3>
+                  <span className="font-mono-num text-[28px] font-bold text-[var(--accent)]">
+                    {customResult.probability_percent.toFixed(1)}%
+                  </span>
+                </div>
+                <p className="text-[13px] font-medium text-[var(--text-secondary)]">
+                  {customResult.descriptive_range_label}
+                </p>
+                <DescriptiveSpectrum probabilityPercent={customResult.probability_percent} />
 
-            <div className="mt-4">
-              <DescriptiveSpectrum probabilityPercent={selected.probabilityPercent} />
-            </div>
+                {customResult.subgroup_warning ? (
+                  <div className="rounded-[10px] border border-[var(--warning)]/40 bg-[var(--warning-soft)] p-4">
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]" aria-hidden="true" />
+                      <p className="text-[13px] leading-[1.6] text-[var(--text-secondary)]">
+                        {customResult.subgroup_warning}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
 
-            {selected.subgroupWarning ? (
-              <div className="mt-4 rounded-[10px] border border-[var(--warning)]/40 bg-[var(--warning-soft)] p-4">
-                <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]" aria-hidden="true" />
-                  <p className="text-[13px] leading-[1.6] text-[var(--text-secondary)]">
+                <div className="border-t border-[var(--border)] pt-3 text-[12.5px] text-[var(--text-muted)] space-y-1">
+                  <p>
                     {t(
-                      selected.subgroupWarning,
-                      'Batasan subgrup utama: Di antara 134 observasi berlabel survei positif pada subgrup In a Relationship, Random Forest mendeteksi 0 kasus pada ambang deskriptif tetap 0,50 di seluruh 3 pengulangan. Nilai skor rendah pada subgrup ini mencerminkan perilaku model dan tidak boleh ditafsirkan sebagai ketiadaan tekanan psikologis.',
+                      'Output reflects calibrated Random Forest behavior on the recorded survey outcome—not a clinical screening or personal risk verdict.',
+                      'Keluaran mencerminkan perilaku Random Forest terkalibrasi pada luaran survei tercatat—bukan skrining klinis atau penilaian risiko pribadi.',
                     )}
                   </p>
                 </div>
               </div>
-            ) : null}
-
-            <div className="mt-4 border-t border-[var(--border)] pt-4 text-[13px] leading-[1.6] text-[var(--text-secondary)]">
-              <p className="font-semibold text-[var(--text)]">
-                {t('Research Limitations (Always Applicable)', 'Batasan Riset (Selalu Berlaku)')}
-              </p>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5">
-                <li>
-                  {t(
-                    'Internal validation performance: AP 0.503, ROC-AUC 0.744, Brier 0.1679, BSS 0.146, Log loss 0.5012.',
-                    'Performa validasi internal: AP 0,503, ROC-AUC 0,744, Brier 0,1679, BSS 0,146, Log loss 0,5012.',
-                  )}
-                </li>
-                <li>
-                  {t(
-                    `Subgroup blind spot: Among ${sub.positive_n} positive survey observations in the In a Relationship subgroup, Random Forest detected 0 at 0.50 across all ${sub.repeat_count_same_result} repeats.`,
-                    `Titik lemah subgrup: Di antara ${sub.positive_n} observasi survei positif pada subgrup In a Relationship, Random Forest mendeteksi 0 kasus pada ambang 0,50 di seluruh ${sub.repeat_count_same_result} pengulangan.`,
-                  )}
-                </li>
-                <li>
-                  {t(
-                    'Positive survey labels also occur below 0.20, and independent external validation has not been performed.',
-                    'Label survei positif juga muncul di bawah 0,20, dan validasi eksternal independen belum dilakukan.',
-                  )}
-                </li>
-              </ul>
-            </div>
+            ) : (
+              <div className="mt-4 rounded-[10px] border border-dashed border-[var(--border-strong)]/60 bg-[var(--surface-subtle)] p-6 text-center text-[13.5px] text-[var(--text-secondary)]">
+                {t(
+                  'Adjust the 10 hypothetical context predictors on the left and click "Run Hypothetical Scenario" to score live via the Render API.',
+                  'Ubah 10 prediktor konteks hipotetis di sebelah kiri lalu klik "Jalankan Skenario Hipotetis" untuk menghitung skor live melalui API Render.',
+                )}
+              </div>
+            )}
           </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

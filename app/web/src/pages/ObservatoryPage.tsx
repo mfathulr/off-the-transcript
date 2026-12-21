@@ -359,18 +359,18 @@ export function ObservatoryPage() {
                 >
                   <div className="flex items-center justify-between text-[13px]">
                     <span className="font-semibold text-[var(--text)]">{humanizeFeatureName(fn.term)}</span>
-                    <span className="font-mono-num text-[var(--text-muted)]">
-                      mean |score| {fn.importance_mean_abs.toFixed(3)}
+                    <span className="font-mono-num text-[11.5px] text-[var(--text-muted)]">
+                      {t('Centered log-odds', 'Efek log-odds terpusat')}
                     </span>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-2 text-[12px]">
-                    {fn.representative_points.slice(0, 4).map((pt) => (
+                    {fn.representative_points.slice(0, 5).map((pt) => (
                       <span
-                        key={pt.bin}
+                        key={pt.level_or_interval}
                         className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono-num text-[var(--text-secondary)]"
                       >
-                        {pt.bin}: {pt.score >= 0 ? '+' : ''}
-                        {pt.score.toFixed(2)}
+                        {pt.level_or_interval}: {pt.centered_log_odds_effect >= 0 ? '+' : ''}
+                        {pt.centered_log_odds_effect.toFixed(2)}
                       </span>
                     ))}
                   </div>

@@ -179,7 +179,7 @@ export function LearningCurveChart() {
   const data = useMemo(
     () =>
       observatory.learning_curve.rows.map((r) => ({
-        train_n: r.train_n,
+        train_n: r.n_train,
         train_ap: Number(r.train_ap.toFixed(3)),
         validation_ap: Number(r.validation_ap.toFixed(3)),
       })),
@@ -237,10 +237,10 @@ export function RegularizationSweepChart() {
   const data = useMemo(
     () =>
       observatory.regularization_context.rf_sweep.map((r) => ({
-        setting: r.setting,
-        train_ap: Number(r.train_ap.toFixed(3)),
-        val_ap: Number(r.val_ap.toFixed(3)),
-        gap: Number(r.train_val_gap.toFixed(3)),
+        setting: r.config.replace('rf_', ''),
+        train_ap: Number(r.train_pr_auc.toFixed(3)),
+        val_ap: Number(r.val_pr_auc.toFixed(3)),
+        gap: Number(r.pr_auc_gap.toFixed(3)),
       })),
     [],
   )
@@ -362,17 +362,19 @@ export function CalibrationReliabilityChart() {
   )
 
   const data = useMemo(() => {
-    const rel = observatory.calibration.reliability_repeat_0[family]
-    const bins = rel.sigmoid.map((pt, idx) => ({
-      bin: Number(pt.mean_predicted.toFixed(2)),
-      diagonal: Number(pt.mean_predicted.toFixed(3)),
-      native: rel.native[idx] ? Number(rel.native[idx].observed_rate.toFixed(3)) : null,
-      sigmoid: Number(pt.observed_rate.toFixed(3)),
-      isotonic: rel.isotonic[idx] ? Number(rel.isotonic[idx].observed_rate.toFixed(3)) : null,
+    const bins = observatory.calibration.reliability_repeat_0[family] ?? []
+    return bins.map((pt) => ({
+      bin: Number(pt.mean_probability.toFixed(3)),
+      diagonal: Number(pt.mean_probability.toFixed(3)),
+      observed: Number(pt.observed_rate.toFixed(3)),
+      ci_low: Number(pt.observed_rate_ci_95[0].toFixed(3)),
+      ci_high: Number(pt.observed_rate_ci_95[1].toFixed(3)),
       n: pt.n,
+      positive_n: pt.positive_n,
     }))
-    return bins
   }, [family])
+
+  const calMetrics = observatory.calibration.mean_within_repeat_pooled[family]
 
   return (
     <div>
@@ -386,7 +388,7 @@ export function CalibrationReliabilityChart() {
             type="button"
             onClick={() => setFamily(fam)}
             className={[
-              'rounded-[6px] border px-2.5 py-1 text-[12px] font-medium transition-colors',
+              'rounded-[6px] border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer',
               family === fam
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-on-soft)]'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text)]',
@@ -396,9 +398,18 @@ export function CalibrationReliabilityChart() {
           </button>
         ))}
       </div>
-      <div className="h-[280px] w-full">
+      {calMetrics ? (
+        <div className="mb-3 flex flex-wrap gap-3 text-[11.5px] font-mono-num text-[var(--text-muted)]">
+          <span>Native Brier: {calMetrics.native.brier_score.toFixed(4)}</span>
+          <span className="font-semibold text-[var(--accent)]">
+            Sigmoid Brier: {calMetrics.sigmoid.brier_score.toFixed(4)}
+          </span>
+          <span>Isotonic Brier: {calMetrics.isotonic.brier_score.toFixed(4)}</span>
+        </div>
+      ) : null}
+      <div className="h-[270px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 10, right: 20, left: 4, bottom: 12 }}>
+          <LineChart data={data} margin={{ top: 10, right: 20, left: 4, bottom: 14 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
             <XAxis
               dataKey="bin"
@@ -406,15 +417,21 @@ export function CalibrationReliabilityChart() {
               domain={[0, 0.85]}
               tick={{ fill: palette.axis, fontSize: 12 }}
               label={{
-                value: t('Mean predicted probability', 'Rata-rata probabilitas prediksi'),
+                value: t('Mean predicted probability', 'Rata-rata probabilitas model'),
                 position: 'insideBottom',
-                offset: -6,
+                offset: -8,
                 fill: palette.axis,
                 fontSize: 11,
               }}
             />
             <YAxis domain={[0, 0.85]} tick={{ fill: palette.axis, fontSize: 12 }} />
-            <Tooltip contentStyle={tooltipStyle} />
+            <Tooltip
+              contentStyle={tooltipStyle}
+              formatter={(value: number, name: string, item) => [
+                `${(value * 100).toFixed(1)}% (n=${item.payload.n}, Yes=${item.payload.positive_n})`,
+                name,
+              ]}
+            />
             <Legend wrapperStyle={{ fontSize: '12px' }} />
             <Line
               type="linear"
@@ -426,27 +443,11 @@ export function CalibrationReliabilityChart() {
             />
             <Line
               type="monotone"
-              dataKey="native"
-              name="Native"
-              stroke={palette.semantic.elevated}
-              strokeWidth={1.8}
-              dot={{ r: 3 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="sigmoid"
-              name="Sigmoid"
+              dataKey="observed"
+              name={t('Observed positive rate', 'Prevalensi tercatat')}
               stroke={palette.primary}
               strokeWidth={2.5}
               dot={{ r: 4 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="isotonic"
-              name="Isotonic"
-              stroke={palette.secondary}
-              strokeWidth={1.8}
-              dot={{ r: 3 }}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -468,7 +469,7 @@ export function PermutationImportanceChart() {
         .map((r) => ({
           feature: humanizeFeatureName(r.feature),
           ap_drop: Number(r.ap_drop_mean.toFixed(4)),
-          sd: Number(r.ap_drop_sd.toFixed(4)),
+          sd: Number((r.ap_drop_fold_sd ?? 0).toFixed(4)),
           brier_inc: Number(r.brier_increase_mean.toFixed(4)),
         })),
     [],
