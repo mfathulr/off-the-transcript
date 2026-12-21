@@ -6,6 +6,11 @@ A canonical research observatory built with a decoupled **React 19 + TypeScript 
 
 > **Research scope & primary evaluation:** Completed analysis in `notebooks/00_data_preparation.ipynb` through `notebooks/05_student_clustering.ipynb` spans `4,464` university student survey records (`3,571` development observations with `961` positive labels; `893` historical holdout records untouched during final model development). Primary **internal 3×5×3 repeated nested CV** complete-procedure metrics: **Average Precision `0.503`**, **ROC-AUC `0.744`**, **Brier score `0.1679`**, **Brier skill score `0.146`**, **Log loss `0.5012`**. No independent external evaluation has been performed on the final sigmoid-calibrated Random Forest artifact (`models/research_pipeline.joblib`).
 
+## Live Deployment
+
+- **Frontend (Cloudflare Pages):** https://off-the-transcript.pages.dev
+- **Backend API (Render):** https://off-the-transcript-api.onrender.com ([Health](https://off-the-transcript-api.onrender.com/api/health) · [OpenAPI Docs](https://off-the-transcript-api.onrender.com/docs))
+
 ## Interface Preview
 
 | Research Overview (Dark Theme) | Research Observatory (Light Theme) |
