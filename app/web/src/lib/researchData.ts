@@ -1,24 +1,73 @@
-import rawEda from '@research-data/eda_aggregates.json'
-import rawObservatory from '@research-data/model_observatory.json'
+import rawObservatory from '@research-data/observatory.json'
+import rawManifest from '@research-data/manifest.json'
 
-export interface DistributionPoint {
-  label: string
-  value: number
-  count: number
-  yes_count: number
-  yes_rate_percent: number
-  wilson_95_percent: string
+export interface MetricsSummary {
+  average_precision: number
+  roc_auc: number
+  brier_score: number
+  brier_skill_score: number
+  log_loss: number
 }
 
-export interface Distribution {
-  key: string
-  title: string
-  description: string
-  unit: string
-  points: DistributionPoint[]
+export interface CandidateCvEntry {
+  family: string
+  procedure: string
+  within_repeat_pooled: Array<{ repeat: number } & MetricsSummary>
+  mean_across_repeats: MetricsSummary
+  outer_fold_ap_sd: number
+  train_validation_ap_gap_mean: number
+  mean_selection_and_fit_seconds: number
+  complexity_example: Record<string, unknown>
 }
 
-export interface InteractionCell {
+export interface FeatureAblationRow {
+  family: string
+  representation: string
+  mean_outer_fold_ap: number
+  mean_outer_fold_brier: number
+}
+
+export interface CalibrationReliabilityPoint {
+  bin_center: number
+  mean_predicted: number
+  observed_rate: number
+  n: number
+}
+
+export interface SubgroupRow {
+  group_feature: string
+  group: string
+  n: number
+  positive_n: number
+  negative_n: number
+  prevalence: number
+  observed_rate_ci_95: [number, number]
+  mean_predicted_probability: number
+  brier_score: number
+  average_precision: number
+  roc_auc: number
+  sensitivity: number
+  sensitivity_ci_95: [number, number]
+  specificity: number
+  specificity_ci_95: [number, number]
+  false_negative: number
+  false_positive: number
+}
+
+export interface DescriptiveBandRow {
+  band: string
+  n: number
+  fraction: number
+  positive_n: number
+  observed_rate: number
+  observed_rate_ci_95: [number, number]
+  mean_probability: number
+  calibration_discrepancy: number
+  relationship_composition: Record<string, number>
+  suppressed_relationship_cells: number
+}
+
+export interface EdaCountRow {
   row: string
   col: string
   n: number
@@ -27,283 +76,375 @@ export interface InteractionCell {
   wilson_95_percent: string
 }
 
-export interface InteractionMatrix {
-  title: string
-  description: string
-  rows: InteractionCell[]
-}
-
-export interface OddsRatioTerm {
-  term: string
-  adjusted_odds_ratio: number
-  ci_95_low: number
-  ci_95_high: number
-  p_value_robust: number
-}
-
-export interface InteractionLRT {
-  interaction_pair: string
-  dof: number
-  likelihood_ratio: number
-  p_value_holm: number
-  supported_at_0_05: boolean
-}
-
-export interface KeyFinding {
-  id: string
-  kicker: string
-  title: string
-  summary: string
-}
-
-export interface EdaAggregates {
-  version: string
-  generated_from: string
-  source_file: string
-  source_sha256: string
-  scope: string
-  caveats: string[]
-  dataset_overview: {
-    full_rows: number
-    train_rows: number
-    test_rows: number
-    train_yes_count: number
-    train_no_count: number
-    train_yes_rate_percent: number
-    modeling_features_count: number
-    excluded_features: string[]
-    boundary_flagged_train_rows: number
-  }
-  distributions: Distribution[]
-  interactions: Record<string, InteractionMatrix>
-  adjusted_odds_ratios: OddsRatioTerm[]
-  interaction_lrt: InteractionLRT[]
-  key_findings: KeyFinding[]
-}
-
-export interface RiskBandRow {
-  band_key: 'lower' | 'gray_zone' | 'elevated'
-  risk_band: string
-  n: number
-  share_percent: number
-  yes_count: number
-  observed_yes_percent: number
-  mean_predicted_percent: number
-}
-
-export interface RepeatedCvRow {
-  model: string
-  cv_splits: number
-  average_precision: number
-  average_precision_std: number
-  roc_auc: number
-  roc_auc_std: number
-  brier_score: number
-}
-
-export interface NestedCvRow {
-  model: string
-  cv_splits: number
-  average_precision: number
-  average_precision_std: number
-  roc_auc: number
-  roc_auc_std: number
-  brier_score: number
-}
-
-export interface PermutationRow {
-  feature: string
-  ap_importance_mean: number
-  ap_importance_std: number
-  roc_auc_importance_mean: number
-}
-
-export interface TreeShapRow {
-  feature: string
-  mean_abs_shap: number
-  std_shap: number
-}
-
-export interface SubgroupAuditRow {
-  split: string
-  group_feature: string
-  group: string
-  n: number
-  positive_n: number
-  observed_positive_rate: number
-  mean_predicted_probability: number
-  sensitivity_recall: number
-  specificity: number
-  false_positive: number
-  false_negative: number
-  brier_score: number
-}
-
-export interface TwoWayAuditPair {
+export interface InteractionTestRow {
   pair: string
-  rows: Array<{
-    group: string
+  likelihood_ratio: number
+  holm_p: number
+}
+
+export interface CanonicalObservatory {
+  schema_version: string
+  title: string
+  model_version: string
+  research_scope: {
+    outcome: string
+    development_n: number
+    development_positive_n: number
+    historical_holdout_n: number
+    historical_holdout_used_in_v2_development: boolean
+    predictors: string[]
+    excluded_predictors: string[]
+    study_adaptation: string
+  }
+  data_quality: {
+    source_rows: number
+    development_rows: number
+    missing_values: number
+    exact_duplicate_rows: number
+    boundary_flagged_development_rows: number
+    coarse_profile_overlap: {
+      mixed_label_profiles: number
+      repeated_profiles: number
+      interpretation: string
+    }
+  }
+  statistical_eda: {
+    scope: string
+    relationship_gender_counts: EdaCountRow[]
+    cgpa_friend_counts: EdaCountRow[]
+    interaction_tests: InteractionTestRow[]
+    caution: string
+  }
+  feature_ablation: {
+    source_phase: string
+    estimand: string
+    rows: FeatureAblationRow[]
+  }
+  repeated_nested_cv: {
+    source_phase: string
+    outer_repeats: number
+    outer_folds: number
+    inner_folds: number
+    candidates: CandidateCvEntry[]
+    complete_procedure: {
+      procedure: string
+      within_repeat_pooled: Array<{ repeat: number } & MetricsSummary>
+      mean_across_repeats: MetricsSummary
+      outer_fold_ap_sd: number
+      train_validation_ap_gap_mean: number
+      family_selection_counts: Record<string, number>
+      calibration_selection_counts: Record<string, number>
+    }
+    uncertainty: string
+  }
+  historical_v1_holdout: {
+    source_phase: string
     n: number
-    positive_n: number
-    observed_positive_rate: number
-    sensitivity_recall: number
-    false_positive_rate: number
-    false_negative: number
-    false_positive: number
-  }>
-}
-
-export interface ClusterProfile {
-  cluster: number
-  n: number
-  share_percent: number
-  yes_count: number
-  yes_rate_percent: number
-  wilson_95_percent: string
-  mean_oof_probability_percent: number
-  sensitivity_at_threshold: number
-  specificity_at_threshold: number
-  age_median: number
-  semester_median: number
-  cgpa_median: number
-  cost_median: number
-}
-
-export interface ClusteringMethodRow {
-  method: string
-  family: string
-  space: string
-  n_clusters: number
-  noise_percent: number
-  min_cluster_size: number
-  max_cluster_size: number
-  silhouette_score: number
-  calinski_harabasz: number
-  davies_bouldin: number
-  ari_vs_kmeans: number
-  yes_rate_range_pp: number
-}
-
-export interface LearningCurvePoint {
-  model: string
-  train_samples: number
-  train_score_mean: number
-  val_score_mean: number
-  val_score_std: number
-  overfit_gap: number
-}
-
-export interface ThresholdComparisonRow {
-  model: string
-  threshold: number
-  average_precision: number
-  roc_auc: number
-  log_loss: number
-  brier_score: number
-  balanced_accuracy: number
-  precision: number
-  recall_sensitivity: number
-  specificity: number
-  f1: number
-  true_negative: number
-  false_positive: number
-  false_negative: number
-  true_positive: number
-}
-
-export interface ModelObservatory {
-  version: string
-  generated_from: string
-  source_sha256: string
-  model_summary: {
-    model_name: string
-    selected_family: string
-    selected_calibration: string
-    frozen_threshold: number
-    target_roc_auc: number
-    target_roc_auc_reached: boolean
-    validated_for_clinical_use: boolean
-    inference_enabled: boolean
-    screening_mode: string
-    probability_range_holdout: string
-    inference_gate_reason: string
+    average_precision: number
+    roc_auc: number
+    brier_score: number
+    log_loss: number
+    interpretation: string
   }
-  holdout_metrics: ThresholdComparisonRow
-  oof_threshold_comparison: ThresholdComparisonRow[]
-  repeated_cv_comparison: RepeatedCvRow[]
-  nested_cv_comparison: NestedCvRow[]
+  calibration: {
+    source_phase: string
+    mean_within_repeat_pooled: Record<
+      string,
+      Record<'native' | 'sigmoid' | 'isotonic', { average_precision: number; brier_score: number; log_loss: number }>
+    >
+    reliability_repeat_0: Record<
+      string,
+      Record<'native' | 'sigmoid' | 'isotonic', CalibrationReliabilityPoint[]>
+    >
+    reliability_note: string
+  }
+  learning_curve: {
+    source_phase: string
+    candidate: string
+    fold_identity: string
+    rows: Array<{
+      fraction: number
+      train_n: number
+      train_ap: number
+      validation_ap: number
+      validation_brier: number
+    }>
+    scope: string
+    interpretation: string
+  }
+  regularization_context: {
+    source_phase: string
+    rf_sweep: Array<{
+      setting: string
+      train_ap: number
+      val_ap: number
+      train_val_gap: number
+    }>
+  }
   explainability: {
-    permutation_importance: PermutationRow[]
-    treeshap_source_importance: TreeShapRow[]
+    source_phase: string
+    rf_permutation: {
+      scope: string
+      rows: Array<{
+        feature: string
+        ap_drop_mean: number
+        ap_drop_sd: number
+        brier_increase_mean: number
+        top_three_repeats: number
+      }>
+      single_feature_rank_by_repeat: Record<string, string[]>
+    }
+    ebm_reference: {
+      scope: string
+      representative_functions: Array<{
+        term: string
+        importance_mean_abs: number
+        representative_points: Array<{ bin: string; score: number }>
+      }>
+    }
   }
-  subgroup_audits: SubgroupAuditRow[]
-  two_way_oof_audits: TwoWayAuditPair[]
-  clustering: {
+  subgroup_limitations: {
+    source_phase: string
+    rows: SubgroupRow[]
+    relationship_dependency: {
+      rf_candidate_in_relationship_n: number
+      positive_n: number
+      sensitivity_at_descriptive_0_5: number
+      sensitivity_numerator: number
+      sensitivity_denominator: number
+      repeat_count_same_result: number
+    }
+    zero_positive_intersection: {
+      group: string
+      n: number
+      positive_n: number
+      within_group_ap: number | null
+      within_group_roc_auc: number | null
+      sensitivity: number | null
+      warning: string
+    }
+  }
+  descriptive_bands: {
+    source_phase: string
+    boundaries: number[]
+    repeats: Array<{
+      repeat: number
+      rows: DescriptiveBandRow[]
+    }>
+    interpretation: string
+  }
+  clustering_context: {
+    source_phase: string
     selected_k: number
-    clusters: ClusterProfile[]
-    method_comparison: ClusteringMethodRow[]
+    k_diagnostics: Array<{
+      k: number
+      silhouette_score: number
+      subsample_ari_mean: number
+      subsample_ari_std: number
+      calinski_harabasz: number
+    }>
+    clusters: Array<{
+      cluster: number
+      n: number
+      yes_count: number
+      yes_rate_percent: number
+      wilson_95_percent: string
+    }>
+    interpretation: string
   }
-  learning_curves: LearningCurvePoint[]
-  overfit_root_cause: {
-    encoded_feature_count: number
-    rows_per_encoded_feature: number
-    mixed_label_strata_count: number
-    repeated_strata_count: number
-    mixed_label_students: number
-    repeated_strata_students: number
+  final_research_model: {
+    source_phase: string
+    family: string
+    calibration: string
+    parameters: Record<string, string | number>
+    training_n: number
+    model_artifact_sha256: string
+    archived_phase04_pipeline_sha256: string
+    config_sha256: string
+    split_registry_identity: string
+    evaluated_on_historical_holdout: boolean
+    performance_claim: string
   }
-  risk_bands: {
-    lower_cutoff: number
-    elevated_cutoff: number
-    oof: RiskBandRow[]
-    holdout: RiskBandRow[]
+  external_validation: {
+    status: string
+    required: string
   }
+  intended_use: {
+    allowed: string
+    prohibited: string[]
+  }
+  sources: Record<string, { path?: string; git_ref?: string; sha256: string }>
 }
 
-export const edaAggregates = rawEda as unknown as EdaAggregates
-export const modelObservatory = rawObservatory as unknown as ModelObservatory
+export interface CanonicalManifest {
+  schema_version: string
+  export_path: string
+  export_sha256: string
+  files: Record<string, string>
+  source_code: Record<string, string>
+  baseline_files_verified: number
+  final_model_sha256: string
+  holdout_evaluated_in_v2: boolean
+}
 
-export function parseWilsonBounds(wilson: string): [number, number] {
-  const parts = wilson.split('-').map((s) => Number.parseFloat(s.trim()))
-  if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
-    return [parts[0], parts[1]]
-  }
-  return [0, 0]
+export const observatory = rawObservatory as unknown as CanonicalObservatory
+export const researchManifest = rawManifest as unknown as CanonicalManifest
+
+export interface SyntheticExample {
+  id: string
+  name: string
+  subtitle: string
+  context: Record<string, string>
+  features: Record<string, string | number>
+  probability: number
+  probabilityPercent: number
+  descriptiveRangeKey: 'lower' | 'middle' | 'elevated'
+  descriptiveRangeLabel: string
+  subgroupWarning: string | null
+}
+
+export const SYNTHETIC_EXAMPLES: SyntheticExample[] = [
+  {
+    id: 'danu_lower_single',
+    name: 'Example A — Danu (Synthetic)',
+    subtitle: 'Single, living with family, CGPA 3.85, active friend circle',
+    context: {
+      Academic: 'Semester 8 · CGPA 3.85',
+      Social: 'Single · Active friend circle',
+      Living: 'Living with family · 5,000 BDT/mo',
+    },
+    features: {
+      Gender: 'Male',
+      Age: 24,
+      Family_background: 'Rich class',
+      Relationship_status: 'Single',
+      Marital_status: 'Unmarried',
+      Living_style: 'Family',
+      Current_semester: 8,
+      CGPA: 3.85,
+      friend_circle: 'Yes',
+      Cost_without_study: 5000,
+    },
+    probability: 0.1709,
+    probabilityPercent: 17.1,
+    descriptiveRangeKey: 'lower',
+    descriptiveRangeLabel: 'Descriptive Range < 0.20 (< 20%)',
+    subgroupWarning: null,
+  },
+  {
+    id: 'maya_middle_band',
+    name: 'Example B — Maya (Synthetic)',
+    subtitle: 'Single, living with family, CGPA 3.55, middle-income background',
+    context: {
+      Academic: 'Semester 4 · CGPA 3.55',
+      Social: 'Single · Active friend circle',
+      Living: 'Living with family · 8,000 BDT/mo',
+    },
+    features: {
+      Gender: 'Male',
+      Age: 21,
+      Family_background: 'Middle class',
+      Relationship_status: 'Single',
+      Marital_status: 'Unmarried',
+      Living_style: 'Family',
+      Current_semester: 4,
+      CGPA: 3.55,
+      friend_circle: 'Yes',
+      Cost_without_study: 8000,
+    },
+    probability: 0.3066,
+    probabilityPercent: 30.7,
+    descriptiveRangeKey: 'middle',
+    descriptiveRangeLabel: 'Descriptive Range 0.20–0.35 (20%–35%)',
+    subgroupWarning: null,
+  },
+  {
+    id: 'sari_elevated_band',
+    name: 'Example C — Sari (Synthetic)',
+    subtitle: 'Single, bachelor housing, CGPA 2.75, no close friend circle',
+    context: {
+      Academic: 'Semester 5 · CGPA 2.75',
+      Social: 'Single · No close friend circle',
+      Living: 'Bachelor housing · 15,000 BDT/mo',
+    },
+    features: {
+      Gender: 'Female',
+      Age: 22,
+      Family_background: 'Lower Middle class',
+      Relationship_status: 'Single',
+      Marital_status: 'Unmarried',
+      Living_style: 'Bachelor',
+      Current_semester: 5,
+      CGPA: 2.75,
+      friend_circle: 'No',
+      Cost_without_study: 15000,
+    },
+    probability: 0.6973,
+    probabilityPercent: 69.7,
+    descriptiveRangeKey: 'elevated',
+    descriptiveRangeLabel: 'Descriptive Range >= 0.35 (>= 35%)',
+    subgroupWarning: null,
+  },
+  {
+    id: 'amira_in_relationship',
+    name: 'Example D — Amira (Synthetic · Subgroup Limitation)',
+    subtitle: 'In a Relationship, living with family, CGPA 3.40, active friend circle',
+    context: {
+      Academic: 'Semester 4 · CGPA 3.40',
+      Social: 'In a Relationship · Active friend circle',
+      Living: 'Living with family · 9,000 BDT/mo',
+    },
+    features: {
+      Gender: 'Female',
+      Age: 21,
+      Family_background: 'Middle class',
+      Relationship_status: 'In a Relationship',
+      Marital_status: 'Unmarried',
+      Living_style: 'Family',
+      Current_semester: 4,
+      CGPA: 3.4,
+      friend_circle: 'Yes',
+      Cost_without_study: 9000,
+    },
+    probability: 0.0994,
+    probabilityPercent: 9.9,
+    descriptiveRangeKey: 'lower',
+    descriptiveRangeLabel: 'Descriptive Range < 0.20 (< 20%)',
+    subgroupWarning:
+      'Principal subgroup limitation: Among 134 observations with a positive survey label in the In a Relationship subgroup, Random Forest identified 0 at the fixed descriptive threshold of 0.50 in each repeat (0/134 across all 3 repeats). Low model output in this subgroup reflects model behavior and must not be interpreted as absence of distress.',
+  },
+]
+
+const FEATURE_LABELS: Record<string, string> = {
+  Relationship_status: 'Relationship status',
+  CGPA: 'CGPA',
+  friend_circle: 'Friend circle',
+  Cost_without_study: 'Monthly living cost (BDT)',
+  Age: 'Age',
+  Current_semester: 'Current semester',
+  Family_background: 'Family background',
+  Living_style: 'Living style',
+  Gender: 'Gender',
+  Marital_status: 'Marital status',
+  group_social: 'Social group (Relationship + Friend circle)',
+  group_academic: 'Academic group (CGPA + Semester)',
+  group_demographic: 'Demographic group (Gender + Age + Family)',
+  group_living: 'Living group (Living style + Cost)',
+}
+
+const FAMILY_LABELS: Record<string, string> = {
+  rf_regularized: 'Regularized Random Forest',
+  xgboost: 'XGBoost',
+  spline_logistic_combined: 'Spline Logistic + Interactions',
+  ebm_additive: 'EBM (Additive)',
+  spline_logistic: 'Spline Logistic (Main Effects)',
+  dummy: 'Prior Baseline (Dummy)',
 }
 
 export function humanizeFeatureName(raw: string): string {
-  const map: Record<string, string> = {
-    Relationship_status: 'Relationship status',
-    friend_circle: 'Active friend circle',
-    Cost_without_study: 'Monthly living cost',
-    Living_style: 'Living arrangement',
-    Family_background: 'Family economic background',
-    Marital_status: 'Marital status',
-    Current_semester: 'Current semester',
-    CGPA: 'Cumulative GPA',
-    Age: 'Age',
-    Gender: 'Gender',
-    Health_condition: 'Health condition (excluded)',
-    Home_division: 'Home division (excluded)',
-  }
-  return map[raw] ?? raw.replaceAll('_', ' ')
+  return FEATURE_LABELS[raw] ?? raw.replaceAll('_', ' ')
 }
 
-export function humanizeOrTerm(term: string): string {
-  const map: Record<string, string> = {
-    Cost_without_study: 'Monthly living cost (per SD)',
-    CGPA: 'Cumulative GPA (per SD)',
-    Age: 'Age (per SD)',
-    Current_semester: 'Current semester (per SD)',
-    'Relationship_status[T.Single]': 'Single vs. Complicated',
-    'Relationship_status[T.In a Relationship]': 'In a Relationship vs. Complicated',
-    'friend_circle[T.Yes]': 'Has friend circle vs. No',
-    'Gender[T.Male]': 'Male vs. Female',
-    'Living_style[T.Family]': 'Living with Family vs. Bachelor',
-    'Family_background[T.Middle class]': 'Middle vs. Lower-middle class',
-    'Family_background[T.Rich class]': 'Rich vs. Lower-middle class',
-    'Marital_status[T.Unmarried]': 'Unmarried vs. Married',
-    'Marital_status[T.Separated]': 'Separated vs. Married',
-  }
-  return map[term] ?? term.replaceAll('_', ' ')
+export function humanizeFamilyName(raw: string): string {
+  return FAMILY_LABELS[raw] ?? raw.replaceAll('_', ' ')
 }

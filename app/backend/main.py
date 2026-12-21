@@ -1,30 +1,28 @@
 import os
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.currency import list_supported_currencies
 from backend.data_access import ResearchDataAccess
 from backend.schemas import (
-    AnalyticsFindingsResponse,
-    AnalyticsResponse,
-    DemoInferenceRequest,
-    DemoInferenceResponse,
     DemoProfilesResponse,
-    ExperimentList,
     HealthResponse,
     ModelMetadata,
+    ResearchObservatoryResponse,
     ResearchStatus,
+    SyntheticBehaviorRequest,
+    SyntheticBehaviorResponse,
 )
 
 app = FastAPI(
     title="Off the Transcript API",
-    summary="Research and model-demo API backed by aggregate notebook outputs",
+    summary="Aggregate-only research observatory API backed by the canonical research export",
     description=(
-        "Educational research & non-clinical probabilistic risk screening API backed by reviewed "
-        "notebook exports (00-05) and the frozen Random Forest probability estimator."
+        "Read-only research observatory API serving verified aggregate findings from "
+        "data/research/observatory.json and predefined synthetic model-behavior examples. "
+        "Personalized clinical prediction and arbitrary feature inference are disabled."
     ),
-    version="0.2.0",
+    version="2.0.0",
 )
 
 _default_origins = [
@@ -57,83 +55,36 @@ data_access = ResearchDataAccess()
 @app.get("/api/health", response_model=HealthResponse, tags=["system"])
 def health() -> HealthResponse:
     status = data_access.research_status()
-    return HealthResponse(research_status=status.status)
+    return HealthResponse(
+        status="ok" if status.dataset_connected else "degraded",
+        research_status=status.status,
+    )
 
 
-@app.get("/api/analytics/status", response_model=ResearchStatus, tags=["analytics"])
-def analytics_status() -> ResearchStatus:
+@app.get("/api/research/status", response_model=ResearchStatus, tags=["research"])
+@app.get("/api/analytics/status", response_model=ResearchStatus, tags=["research"])
+def research_status() -> ResearchStatus:
     return data_access.research_status()
 
 
-@app.get("/api/analytics/overview", response_model=AnalyticsResponse, tags=["analytics"])
-def analytics_overview() -> AnalyticsResponse:
-    return AnalyticsResponse(
-        research_status=data_access.research_status(),
-        notice=data_access.analytics_notice(),
-        caveats=data_access.analytics_caveats(),
-        dataset_overview=data_access.dataset_overview(),
-        distributions=data_access.distributions(),
-        interactions=data_access.interactions(),
-    )
-
-
-@app.get("/api/analytics/findings", response_model=AnalyticsFindingsResponse, tags=["analytics"])
-def analytics_findings() -> AnalyticsFindingsResponse:
-    return data_access.findings()
-
-
-@app.get("/api/demo/profiles", response_model=DemoProfilesResponse, tags=["demo"])
-def demo_profiles() -> DemoProfilesResponse:
-    return DemoProfilesResponse(
-        notice="Fictional profiles only. They do not represent real students.",
-        profiles=data_access.profiles(),
-    )
-
-
-@app.get("/api/demo/currencies", tags=["demo"])
-def demo_currencies() -> dict[str, object]:
-    return {
-        "base_currency": "BDT",
-        "notice": "Indicative deterministic reference FX rates converted server-side to BDT before frozen model scoring.",
-        "currencies": list_supported_currencies(),
-    }
-
-
-@app.post("/api/demo/inference", response_model=DemoInferenceResponse, tags=["demo"])
-def demo_inference(request: DemoInferenceRequest) -> DemoInferenceResponse:
-    metadata = data_access.model_metadata()
-    if request.features is not None:
-        features_dict = request.features.model_dump()
-        profile_id = request.profile_id or "custom_input"
-    else:
-        assert request.profile_id is not None
-        profile = data_access.profile(request.profile_id)
-        if profile is None:
-            raise HTTPException(status_code=404, detail="Fictional demo profile not found.")
-        features_dict = dict(profile.features)
-        features_dict.setdefault("Cost_currency", "BDT")
-        profile_id = profile.id
-
-    prediction = data_access.predict_screening(features_dict) if features_dict else None
-    if prediction is None:
-        return DemoInferenceResponse(
-            status="disabled",
-            inference_enabled=False,
-            clinical_diagnosis=False,
-            prediction=None,
-            profile_id=profile_id,
-            message=f"Model artifact unavailable for screening. {metadata.message}",
+@app.get("/api/research/observatory", response_model=ResearchObservatoryResponse, tags=["research"])
+def research_observatory() -> ResearchObservatoryResponse:
+    observatory, manifest, error = data_access.observatory_payload()
+    if observatory is None or manifest is None:
+        raise HTTPException(
+            status_code=503,
+            detail=error or "Canonical research observatory export is unavailable or incompatible.",
         )
-    return DemoInferenceResponse(
-        status="probabilistic_screening",
-        inference_enabled=True,
-        clinical_diagnosis=False,
-        prediction=prediction,
-        profile_id=profile_id,
-        message=(
-            "Probabilistic 3-zone screening estimate generated (non-clinical triage only; "
-            "moderate scores in the 20%-35% gray zone indicate overlap uncertainty)."
-        ),
+    return ResearchObservatoryResponse(
+        status="canonical_aggregate_only",
+        provenance={
+            "schema_version": manifest["schema_version"],
+            "export_sha256": manifest["export_sha256"],
+            "final_model_sha256": manifest["final_model_sha256"],
+            "holdout_evaluated_in_v2": manifest["holdout_evaluated_in_v2"],
+            "baseline_files_verified": manifest["baseline_files_verified"],
+        },
+        observatory=observatory,
     )
 
 
@@ -142,6 +93,48 @@ def model_metadata() -> ModelMetadata:
     return data_access.model_metadata()
 
 
-@app.get("/api/models/experiments", response_model=ExperimentList, tags=["models"])
-def model_experiments() -> ExperimentList:
-    return data_access.experiments()
+@app.get("/api/demo/profiles", response_model=DemoProfilesResponse, tags=["examples"])
+def demo_profiles() -> DemoProfilesResponse:
+    return DemoProfilesResponse(
+        notice=(
+            "Predefined synthetic example profiles only. They are not real research observations "
+            "and must not be used for personal screening or clinical assessment."
+        ),
+        profiles=data_access.profiles(),
+    )
+
+
+@app.post("/api/demo/behavior", response_model=SyntheticBehaviorResponse, tags=["examples"])
+async def demo_behavior(request: Request) -> SyntheticBehaviorResponse:
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON request body.")
+
+    if not isinstance(payload, dict) or "features" in payload:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Arbitrary personal feature inference is disabled. Off the Transcript is an "
+                "exploratory research observatory, not a personal screening or diagnostic instrument. "
+                "Select a predefined synthetic example profile_id instead."
+            ),
+        )
+
+    req = SyntheticBehaviorRequest(**payload)
+    result = data_access.synthetic_behavior(req.profile_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Predefined synthetic example profile not found.")
+
+    return SyntheticBehaviorResponse(
+        status="synthetic_model_behavior",
+        inference_enabled=False,
+        personalized_screening_enabled=False,
+        clinical_diagnosis=False,
+        prediction=result,
+        profile_id=req.profile_id,
+        message=(
+            "Model behavior example on a predefined synthetic profile for the recorded survey outcome "
+            "(non-clinical research demonstration only)."
+        ),
+    )

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
-import { useEngine } from '@/context/EngineContext'
 import { useLanguage } from '@/context/LanguageContext'
 import { useTheme } from '@/context/ThemeContext'
 import { PORTFOLIO_URL, REPO_URL } from '@/lib/api'
@@ -9,16 +8,15 @@ import { PORTFOLIO_URL, REPO_URL } from '@/lib/api'
 export function Layout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const mobileMenuBtnRef = useRef<HTMLButtonElement | null>(null)
-  const { status, elapsedSec } = useEngine()
   const { theme, toggleTheme } = useTheme()
   const { lang, setLang, t } = useLanguage()
   const location = useLocation()
 
   const navItems = [
     { to: '/', label: t('Overview', 'Ringkasan'), end: true },
-    { to: '/lab', label: t('Screening Lab', 'Lab Simulasi'), end: false },
-    { to: '/explorer', label: t('Data Atlas', 'Atlas Data'), end: false },
     { to: '/observatory', label: t('Observatory', 'Observatorium'), end: false },
+    { to: '/explorer', label: t('Data & Context', 'Data & Konteks'), end: false },
+    { to: '/lab', label: t('Behavior Examples', 'Contoh Perilaku'), end: false },
   ]
 
   useEffect(() => {
@@ -37,22 +35,6 @@ export function Layout({ children }: { children: ReactNode }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [mobileOpen])
-
-  const statusDot =
-    status === 'connected'
-      ? 'bg-[var(--success)]'
-      : status === 'waking'
-        ? 'bg-[var(--warning)]'
-        : status === 'error'
-          ? 'bg-[var(--danger)]'
-          : 'bg-[var(--text-muted)]'
-
-  const statusText =
-    status === 'connected'
-      ? t('ML Engine Ready', 'Mesin ML Siap')
-      : status === 'waking'
-        ? t(`Waking API (${elapsedSec}s)`, `Menyalakan API (${elapsedSec}s)`)
-        : t('ML Engine Standby', 'Mesin ML Siaga')
 
   const themeToggleLabel =
     theme === 'dark'
@@ -114,15 +96,11 @@ export function Layout({ children }: { children: ReactNode }) {
 
           <div className="hidden lg:flex items-center gap-2.5">
             <Link
-              to="/lab"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[12px] font-medium text-[var(--text)] no-underline hover:border-[var(--border-strong)] transition-colors duration-150"
-              title={t(
-                'Open Screening Lab to connect or run the frozen Random Forest API',
-                'Buka Lab Simulasi untuk menyambungkan atau menjalankan API Random Forest',
-              )}
+              to="/observatory?tab=limitations"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-[12px] font-medium text-[var(--text-secondary)] no-underline hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors duration-150"
             >
-              <span className={`h-2 w-2 rounded-full ${statusDot}`} aria-hidden="true" />
-              <span>{statusText}</span>
+              <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+              <span>{t('Aggregate-Only · Non-Clinical', 'Agregat · Non-Klinis')}</span>
             </Link>
 
             <div
@@ -252,8 +230,8 @@ export function Layout({ children }: { children: ReactNode }) {
               ))}
               <div className="mt-3 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-[13px]">
                 <span className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
-                  <span className={`h-2 w-2 rounded-full ${statusDot}`} aria-hidden="true" />
-                  {statusText}
+                  <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                  {t('Aggregate-Only · Non-Clinical', 'Agregat · Non-Klinis')}
                 </span>
                 <div className="flex items-center gap-4">
                   {PORTFOLIO_URL ? (
@@ -291,23 +269,17 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className="font-display text-[17px] font-bold text-[var(--text)]">off the transcript.</span>
             <span className="text-[12.5px] text-[var(--text-muted)]">
               {t(
-                'Independent student mental health data science study. Uncalibrated research model; not a clinical diagnosis tool.',
-                'Studi sains data independen mengenai kesehatan mental mahasiswa. Model riset belum terkalibrasi; bukan alat diagnosis klinis.',
+                'Exploratory machine learning study of student survey data. Internal 3x5x3 nested CV; no external or clinical validation.',
+                'Studi machine learning eksploratif pada data survei mahasiswa. Validasi internal 3x5x3 nested CV; belum ada validasi eksternal maupun klinis.',
               )}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-4 md:gap-6">
             <Link
-              to="/observatory?tab=responsible-ai"
+              to="/observatory?tab=limitations"
               className="inline-flex min-h-[44px] items-center text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline font-medium transition-colors duration-150"
             >
-              {t('Responsible AI', 'Etika AI')}
-            </Link>
-            <Link
-              to="/observatory?tab=architecture"
-              className="inline-flex min-h-[44px] items-center text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline font-medium transition-colors duration-150"
-            >
-              {t('Architecture', 'Arsitektur')}
+              {t('Limitations & Governance', 'Batasan & Tata Kelola')}
             </Link>
             <a
               href={REPO_URL}

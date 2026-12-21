@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
-      '@research-data': path.resolve(__dirname, '../backend/data'),
+      '@research-data': path.resolve(__dirname, '../../data/research'),
     },
   },
   server: {
@@ -23,7 +23,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           charts: ['recharts'],
-          pdf: ['jspdf'],
         },
       },
     },

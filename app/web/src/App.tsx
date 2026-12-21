@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from '@/components/Layout'
-import { EngineProvider } from '@/context/EngineContext'
 import { LanguageProvider, useLanguage } from '@/context/LanguageContext'
 import { ThemeProvider } from '@/context/ThemeContext'
 import { StudyPage } from '@/pages/StudyPage'
@@ -12,7 +11,7 @@ const ExplorerPage = lazy(() =>
 const ObservatoryPage = lazy(() =>
   import('@/pages/ObservatoryPage').then((m) => ({ default: m.ObservatoryPage })),
 )
-const ScreeningLabPage = lazy(() =>
+const BehaviorExamplesPage = lazy(() =>
   import('@/pages/ScreeningLabPage').then((m) => ({ default: m.ScreeningLabPage })),
 )
 
@@ -34,29 +33,26 @@ export function App() {
     <ThemeProvider>
       <LanguageProvider>
         <BrowserRouter>
-          <EngineProvider>
-            <Layout>
-              <Suspense fallback={<RouteLoadingFallback />}>
-                <Routes>
-                  <Route path="/" element={<StudyPage />} />
-                  <Route path="/lab" element={<ScreeningLabPage />} />
-                  <Route path="/explorer" element={<ExplorerPage />} />
-                  <Route path="/observatory" element={<ObservatoryPage />} />
+          <Layout>
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<StudyPage />} />
+                <Route path="/observatory" element={<ObservatoryPage />} />
+                <Route path="/explorer" element={<ExplorerPage />} />
+                <Route path="/lab" element={<BehaviorExamplesPage />} />
 
-                  {/* Seamless redirects from legacy NiceGUI routes */}
-                  <Route path="/screening" element={<Navigate to="/lab" replace />} />
-                  <Route path="/playground" element={<Navigate to="/lab" replace />} />
-                  <Route path="/explore" element={<Navigate to="/explorer" replace />} />
-                  <Route path="/findings" element={<Navigate to="/" replace />} />
-                  <Route path="/between-the-lines" element={<Navigate to="/" replace />} />
-                  <Route path="/responsible-ai" element={<Navigate to="/observatory?tab=responsible-ai" replace />} />
-                  <Route path="/methodology" element={<Navigate to="/observatory?tab=architecture" replace />} />
-                  <Route path="/under-the-hood" element={<Navigate to="/observatory?tab=architecture" replace />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </Suspense>
-            </Layout>
-          </EngineProvider>
+                <Route path="/screening" element={<Navigate to="/lab" replace />} />
+                <Route path="/playground" element={<Navigate to="/lab" replace />} />
+                <Route path="/explore" element={<Navigate to="/explorer" replace />} />
+                <Route path="/findings" element={<Navigate to="/" replace />} />
+                <Route path="/between-the-lines" element={<Navigate to="/" replace />} />
+                <Route path="/responsible-ai" element={<Navigate to="/observatory?tab=limitations" replace />} />
+                <Route path="/methodology" element={<Navigate to="/observatory?tab=limitations" replace />} />
+                <Route path="/under-the-hood" element={<Navigate to="/observatory?tab=limitations" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </Layout>
         </BrowserRouter>
       </LanguageProvider>
     </ThemeProvider>

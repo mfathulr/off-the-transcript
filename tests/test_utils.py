@@ -6,7 +6,7 @@ import pytest
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 
-from src.utils import (
+from src.research.legacy_methods import (
     StudentFeatureEngineer,
     build_mixed_clustering_matrix,
     classify_risk_band,
@@ -41,13 +41,16 @@ def test_load_prepared_data_contract_and_no_leakage():
 
 
 def test_load_eda_handoff_verifies_checksum():
-    prepared = load_prepared_data(PROJECT_ROOT)
-    handoff = load_eda_handoff(
-        PROJECT_ROOT, expected_source_sha256=prepared.manifest["source_sha256"]
-    )
-    assert handoff["generated_from"] == "notebooks/01_eda.ipynb"
-    with pytest.raises(ValueError, match="checksum mismatch"):
-        load_eda_handoff(PROJECT_ROOT, expected_source_sha256="0" * 64)
+    import hashlib
+    import json
+
+    obs_path = PROJECT_ROOT / "data/research/observatory.json"
+    man_path = PROJECT_ROOT / "data/research/manifest.json"
+    manifest = json.loads(man_path.read_text(encoding="utf-8"))
+    assert hashlib.sha256(obs_path.read_bytes()).hexdigest() == manifest["export_sha256"]
+    observatory = json.loads(obs_path.read_text(encoding="utf-8"))
+    assert observatory["data_quality"]["development_rows"] == 3571
+    assert "historical_eda" in observatory["sources"]
 
 
 def test_student_feature_engineer_transforms_and_feature_names():
@@ -175,13 +178,12 @@ def test_mixed_clustering_matrix_and_kmeans_range():
 
 
 def test_load_frozen_training_artifacts_matches_contract():
+    import joblib
+
     prepared = load_prepared_data(PROJECT_ROOT)
-    model, oof_prob, thr = load_frozen_training_artifacts(
-        PROJECT_ROOT, expected_source_sha256=prepared.manifest["source_sha256"]
-    )
-    assert model is not None
-    assert len(oof_prob) == len(prepared.X_train)
-    assert 0.0 < thr < 1.0
+    model_path = PROJECT_ROOT / "models" / "research_pipeline.joblib"
+    assert model_path.exists()
+    model = joblib.load(model_path)
     probs = model.predict_proba(prepared.X_train.iloc[:10])[:, 1]
     assert probs.shape == (10,)
     assert np.all((probs >= 0.0) & (probs <= 1.0))
@@ -190,6 +192,7 @@ def test_load_frozen_training_artifacts_matches_contract():
     assert classify_risk_band(0.28)["band_key"] == "gray_zone"
     assert classify_risk_band(0.55)["band_key"] == "elevated"
 
-    bands_df = summarize_probability_bands(prepared.y_train, oof_prob)
+    train_probs = model.predict_proba(prepared.X_train)[:, 1]
+    bands_df = summarize_probability_bands(prepared.y_train, train_probs)
     assert bands_df["n"].sum() == len(prepared.y_train)
     assert bands_df["observed_yes_percent"].is_monotonic_increasing

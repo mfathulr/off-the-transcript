@@ -1,0 +1,23 @@
+{
+  "schema_version": "2.0.0-phase05a",
+  "export_path": "data/research/observatory.json",
+  "export_sha256": "2ccc1137a25c8e4ba352b561cf93f65ca09bb954ad35d61a8d39608367564f72",
+  "files": {
+    "data/research/observatory.json": "2ccc1137a25c8e4ba352b561cf93f65ca09bb954ad35d61a8d39608367564f72",
+    "models/research_pipeline.joblib": "9112ebb5b4a237e0861e96e959e65b99ee6620e7a1418edb7d2aeed76a6d2fff",
+    "notebooks/00_data_preparation.ipynb": "00223acc173b1870f33727931b063655018fb6744f3695a8be9e81e525b8290a",
+    "notebooks/01_eda.ipynb": "9eeee5729c3d4e1384d2623dd9044a25dbd556e3dfedb56e1c318aa7b1426e0f",
+    "notebooks/02_baseline_benchmarking.ipynb": "41001ca660001cc1c5b00f9aa26d246aaa8aaebb134ea777f663c5fd3995b3fa",
+    "notebooks/03_model_tuning_and_evaluation.ipynb": "cf64e6aee20af03491ed36c6ddc604684cac244e4dd7425c68f4f1b715d6f648",
+    "notebooks/04_explainability_and_error_analysis.ipynb": "6046ec0648b6ef198b8f9e7a4d7ba1b9d9b125f4a59fb40c9a31307454958a1f",
+    "notebooks/05_student_clustering.ipynb": "563c968899e24631e781a6e0a5e35ca4b878f731fc6576af02d319d49df4a367"
+  },
+  "source_code": {
+    "src/research/explainability.py": "c5d5551db838919ed5309937d41844f58e999960aa18f7a84679df168e555ab7",
+    "src/research/export.py": "1770294d186d5aeecd1d5ec53edd197144b84235405dc257c7c7f81cf3fc6b2f",
+    "src/research/notebook.py": "5eabea918f2d7cb2ece17e02414cd2445823a122742b52d0e01d7b61fa5c2447"
+  },
+  "baseline_files_verified": 21,
+  "final_model_sha256": "9112ebb5b4a237e0861e96e959e65b99ee6620e7a1418edb7d2aeed76a6d2fff",
+  "holdout_evaluated_in_v2": false
+}

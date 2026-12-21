@@ -1,140 +1,125 @@
 # off the transcript.
 
-> **There's more to a student than their grades.**
+> **Exploratory Machine Learning Study of Student Survey Mental Health**
 
-An end-to-end student mental health data science study and **non-clinical 3-zone ML simulation** built with a decoupled **React 19 + TypeScript + Vite** frontend (`app/web/`) and **FastAPI** REST inference service (`app/backend/`). It is intentionally **not** a clinical diagnostic or administrative triage tool.
+A canonical research observatory built with a decoupled **React 19 + TypeScript + Vite** frontend (`app/web/`) and **FastAPI** aggregate-only REST API (`app/backend/`). It is strictly an educational research presentation of the recorded `Depression=Yes` survey outcome—**never** a clinical diagnostic, personal screening, or administrative decision tool.
 
-> **Research scope:** End-to-end analysis in `notebooks/00_data_preparation.ipynb` through `notebooks/05_student_clustering.ipynb` spans `4,464` survey records (`3,571` training / `893` untouched holdout). Static research views read directly from verified aggregate exports (`app/backend/data/eda_aggregates.json` and `app/backend/data/model_observatory.json`), while the **Screening Lab** connects on demand to the frozen, uncalibrated Random Forest estimator (`models/frozen_rf_pipeline.joblib`, `clinical_diagnosis: false`).
+> **Research scope & primary evaluation:** Completed analysis in `notebooks/00_data_preparation.ipynb` through `notebooks/05_student_clustering.ipynb` spans `4,464` university student survey records (`3,571` development observations with `961` positive labels; `893` historical holdout records untouched during final model development). Primary **internal 3×5×3 repeated nested CV** complete-procedure metrics: **Average Precision `0.503`**, **ROC-AUC `0.744`**, **Brier score `0.1679`**, **Brier skill score `0.146`**, **Log loss `0.5012`**. No independent external evaluation has been performed on the final sigmoid-calibrated Random Forest artifact (`models/research_pipeline.joblib`).
 
-## Interface preview
-
-| Overview (Dark Theme) | Screening Lab (Live Inference) |
-| --- | --- |
-| ![Overview](assets/screenshots/overview-dark.png) | ![Screening Lab](assets/screenshots/screening-lab.png) |
-
-| Data Atlas & Archetypes | Model Observatory (Light Theme) |
-| --- | --- |
-| ![Data Atlas](assets/screenshots/data-atlas.png) | ![Model Observatory](assets/screenshots/observatory-light.png) |
-
-## Project layout
+## Canonical Project Layout
 
 ```text
-requirements.txt                    # Full dev dependencies (API, notebooks, tests)
-requirements-api.txt                # Lean runtime dependencies for FastAPI API container
-assets/
-└── screenshots/                    # Web interface preview screenshots for README
+requirements.txt                    # Development dependencies (research, notebooks, API, tests)
+requirements-api.txt                # Minimal FastAPI runtime dependencies for aggregate-only API
+configs/
+└── history/                        # Frozen historical phase configs & v1 baseline reference
 data/
 ├── raw/
 │   └── Student_Depression_Dataset.csv
-└── processed/
-    ├── student_depression_train.csv
-    ├── student_depression_test.csv
-    ├── frozen_oof_predictions.npz
-    └── student_depression_split_manifest.json
+├── processed/
+│   ├── student_depression_train.csv
+│   ├── student_depression_test.csv
+│   └── student_depression_split_manifest.json
+└── research/
+    ├── observatory.json            # Single canonical aggregate-only research export
+    └── manifest.json               # Integrity & provenance manifest for observatory & model
 models/
-└── frozen_rf_pipeline.joblib       # Frozen Random Forest preprocessing + estimator pipeline
+└── research_pipeline.joblib        # Canonical final sigmoid-calibrated Random Forest artifact
 notebooks/
-├── 00_data_preparation.ipynb                 # Data audit, leakage exclusions & 80/20 split
-├── 01_eda.ipynb                              # Train-only EDA, GLM odds ratios, Holm LRTs
-├── 02_baseline_benchmarking.ipynb            # 8-model CV benchmark & learning-curve audit
-├── 03_model_tuning_and_evaluation.ipynb      # 5x3 nested CV, score bands & one-time holdout
-├── 04_explainability_and_error_analysis.ipynb # Permutation importance, TreeSHAP & error audit
-└── 05_student_clustering.ipynb               # 9 clustering benchmarks & K=3 archetypes
+├── 00_data_preparation.ipynb                 # Data audit, leakage exclusions & deterministic split
+├── 01_eda.ipynb                              # Statistical EDA, Wilson CIs & Holm LRTs
+├── 02_baseline_benchmarking.ipynb            # 5x3 nested CV model-family comparison
+├── 03_model_tuning_and_evaluation.ipynb      # Feature-group ablation & representation tests
+├── 04_explainability_and_error_analysis.ipynb # 3x5x3 CV, calibration, permutation & subgroup audit
+└── 05_student_clustering.ipynb               # Historical v1 contextual clustering synthesis
 src/
-└── utils.py                        # Leakage-safe pipelines, explainability & clustering helpers
+└── research/                       # Consolidated functional modules (calibration, export, explainability, etc.)
 tests/
 ├── conftest.py
-├── test_backend_api.py             # API contracts, aggregate exports, currency-to-BDT & inference
-└── test_utils.py                   # Split integrity, pipeline fit, metrics & clustering tests
+├── test_backend_api.py             # Canonical API contracts, provenance checks & safety gates
+├── test_calibration.py
+├── test_candidates.py
+├── test_export_and_notebooks.py
+├── test_features.py
+├── test_framework.py
+└── test_utils.py
 app/
 ├── backend/
-│   ├── data/                       # Verified aggregate JSON exports + fallback demo fixtures
-│   ├── currency.py                 # Deterministic reference FX conversion to BDT
-│   ├── data_access.py              # ResearchDataAccess over aggregate JSONs & frozen model
-│   ├── main.py                     # FastAPI service, CORS config & OpenAPI docs
-│   └── schemas.py                  # Pydantic v2 request/response models
+│   ├── data_access.py              # Validated aggregate-only ResearchDataAccess
+│   ├── main.py                     # FastAPI service & OpenAPI docs
+│   └── schemas.py                  # Pydantic v2 response models
 ├── web/
-│   ├── public/fonts/               # Self-hosted Plus Jakarta Sans, Inter & JetBrains Mono
-│   ├── src/components/             # Layout shell, CollapsibleSection & Recharts visualizations
-│   ├── src/context/                # Engine wakeup polling, EN/ID language & light/dark theme
-│   ├── src/lib/                    # API client, scoring policy, client-side 1-page PDF generator
-│   ├── src/pages/                  # Overview (/), Screening Lab (/lab), Data Atlas (/explorer), Observatory (/observatory)
-│   ├── .env.example                # Frontend Vite configuration template
-│   └── package.json                # React 19, Vite 6, Tailwind CSS v4, Recharts & jsPDF
-├── compose.yaml                    # Docker Compose for FastAPI API service
-└── Dockerfile.api                  # Lightweight API image for local Docker or Render
-.env.example                        # Backend environment template
+│   ├── src/components/             # Layout shell & Recharts research visualizations
+│   ├── src/lib/                    # Typed canonical observatory loader & API client
+│   ├── src/pages/                  # Overview (/), Observatory (/observatory), Data & Context (/explorer), Behavior Examples (/lab)
+│   └── package.json                # React 19, Vite 6, Tailwind CSS v4 & Recharts
+├── compose.yaml
+└── Dockerfile.api
 ```
 
-## Frontend views
+## Website Narrative & Routes
 
-| Route | Legacy Redirects | Purpose |
+| Route | Narrative Sections | Purpose |
 | --- | --- | --- |
-| `/` | `/findings`, `/between-the-lines` | **Overview**: project thesis, social-strata context gradient, KPI summary, and interactive empirical findings (`Cramér's V`, `Holm LRT`, `HC3 ORs`). |
-| `/lab` | `/screening`, `/playground` | **Screening Lab**: manual **Single Entry** form (multi-currency selector converted server-side to BDT, 3-zone spectrum `<0.20` / `0.20 to <0.35` / `>=0.35`, holdout caveats, and client-side **1-page PDF report** export), **Scenario Comparison** (default `IDR`), and **How It Works**. |
-| `/explorer` | `/explore` | **Data Atlas**: 7 univariate distributions with `95% Wilson CIs`, 2-way interaction heatmaps, `K=3` student archetypes, and 9 clustering method benchmarks. |
-| `/observatory` | `/responsible-ai`, `/methodology`, `/under-the-hood` | **Observatory**: 8-model CV benchmark, nested CV, learning curves, TreeSHAP/permutation importance, target leakage exclusion, subgroup blind spots, and reproducible architecture. |
+| `/` | **1. Research Overview**, **2. Data & Statistical Evidence** | Study objective, `n=3,571` development scope, primary 3×5×3 nested CV metrics, prominent `In a Relationship` (`0/134` at `0.50`) limitation, and statistical EDA associations. |
+| `/observatory` | **3. Modeling & Experiments**, **4. Evaluation & Calibration**, **5. Explainability & Failures**, **7. Limitations & Methodology** | 6-family nested CV comparison, feature-group ablation, learning curves, calibration reliability curves, descriptive probability bands (`<0.20`, `0.20–0.35`, `>=0.35`), held-out permutation importance, and external-validation limitations. |
+| `/explorer` | **6. Student Context Segmentation** | Historical v1 `k=3` contextual clustering diagnostics and aggregate subgroup performance table (`n >= 100`). |
+| `/lab` | **Synthetic Model Behavior Explorer** | Predefined synthetic example profiles only (arbitrary personal feature inference and clinical screening are disabled). |
 
 ## REST API
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/health` | Service health and research status |
-| `GET` | `/api/analytics/status` | Aggregate-export connection state |
-| `GET` | `/api/analytics/overview` | Dataset overview, univariate CIs, and 2-way interactions |
-| `GET` | `/api/analytics/findings` | Research findings, HC3 GLM odds ratios, interaction LRTs, and clusters |
-| `GET` | `/api/demo/profiles` | Synthetic reference profiles (used for backend verification) |
-| `GET` | `/api/demo/currencies` | Supported input currencies (`BDT`, `IDR`, `USD`, `EUR`, `GBP`, `MYR`, `SGD`, `INR`) and reference FX rates |
-| `POST` | `/api/demo/inference` | Converts living cost to BDT, evaluates the 10 baseline predictors against `models/frozen_rf_pipeline.joblib`, and returns an uncalibrated 3-zone score + caveats |
-| `GET` | `/api/models/metadata` | Model version, holdout metrics, reference binary cutoff (`0.29`), and 3-zone holdout bands |
-| `GET` | `/api/models/experiments` | Benchmark comparisons, learning curves, TreeSHAP, subgroup audits, and clustering results |
+| `GET` | `/api/health` | Service health and canonical artifact verification status |
+| `GET` | `/api/research/status` | Provenance and validation state of `data/research/observatory.json` |
+| `GET` | `/api/research/observatory` | Full validated aggregate-only research export with manifest provenance |
+| `GET` | `/api/models/metadata` | Complete-procedure CV metrics, candidate RF metrics, historical v1 reference, and final artifact metadata |
+| `GET` | `/api/demo/profiles` | Four predefined synthetic example profiles |
+| `POST` | `/api/demo/behavior` | Precomputed model behavior for a predefined `profile_id` (arbitrary `features` return `403`) |
 
-## Run locally (Windows PowerShell)
+## Run Locally (Windows PowerShell)
 
-### 1. Python environment & FastAPI backend
+### 1. Python environment & tests
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env  # only if .env does not already exist
-
-.venv\Scripts\python.exe -m uvicorn backend.main:app --app-dir app --host 127.0.0.1 --port 8000
+pytest tests -q
 ```
 
-Interactive OpenAPI documentation is served at <http://127.0.0.1:8000/docs>.
-
-### 2. React + Vite frontend
+### 2. FastAPI backend & React frontend
 
 ```powershell
-cd app\web
-Copy-Item .env.example .env  # only if .env does not already exist
+uvicorn --app-dir app backend.main:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+cd app/web
 npm install
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173> in your browser. All static research visualizations load immediately from verified aggregate JSON exports, and **Connect ML Engine** wakes/connects to the FastAPI scoring service on demand.
+### 3. Separate Deployment (Cloudflare Pages + Render)
 
-## Run API with Docker
-
-```bash
-docker compose --env-file .env -f app/compose.yaml up --build
-```
-
-For split static/API deployment:
-- **Frontend (`app/web/`)**: build static bundle with `npm run build` (`dist/`) for Cloudflare Pages or static edge hosting (`VITE_API_BASE_URL` pointing to the deployed API).
-- **Backend (`app/Dockerfile.api`)**: deploy using `requirements-api.txt` and `models/frozen_rf_pipeline.joblib` (with `CORS_ALLOW_ORIGINS` set to your frontend origin).
-
-## Data governance & Responsible AI
-
-1. **Train/holdout isolation:** Holdout rows (`n=893`) are excluded from exploratory charts, statistical tests, and unsupervised clustering.
-2. **Non-clinical framing:** Probabilistic 3-zone scores (`Lower < 0.20`, `Gray 0.20 to < 0.35`, `Elevated >= 0.35`) are uncalibrated research estimates (`45.5%` training label overlap on identical socio-demographic profiles), never medical diagnoses.
-3. **Subgroup sensitivity disclosure:** Simulations for `In a Relationship` (`6.1%` holdout recall at `0.29`) and `Complicated` (`n=165` train) always surface verified blind-spot callouts beside the score.
-4. **Zero persistence:** Screening Lab inputs and optional PDF header fields remain strictly ephemeral in session memory and are never logged or stored server-side.
-
-## Running tests & frontend build
+- **Frontend (Cloudflare Pages):**
+  - Root directory: `app/web`
+  - Build command: `npm run build`
+  - Build output directory: `dist` (`app/web/public/_redirects` handles SPA routing)
+  - Environment variable: `VITE_API_BASE_URL=https://<your-render-service>.onrender.com`
+- **Backend (Render Docker Web Service):**
+  - Dockerfile path: `app/Dockerfile.api` (context: repo root)
+  - Health check path: `/api/health`
+  - Environment variables: `CORS_ALLOW_ORIGINS=https://<your-pages-domain>.pages.dev`
+- **Local Docker container:**
 
 ```powershell
-.venv\Scripts\python.exe -B -m pytest -v -p no:cacheprovider
-npm run build --prefix app/web
+docker compose -f app/compose.yaml up --build
 ```
+
+## Evaluation Scope & Limitations
+
+- **Internal development evaluation (`n=3,571`, `961` positive)**: Primary metrics (`AP 0.503`, `ROC-AUC 0.744`, `Brier 0.1679`, `BSS 0.146`, `Log loss 0.5012`) come from internal 3×5×3 repeated nested CV of the complete selection procedure.
+- **Historical holdout data (`n=893`)**: Reserved during the initial baseline (`AP 0.4795`, `ROC-AUC 0.7346` on a different uncalibrated RF artifact) and **untouched** during final model development (`evaluated_on_historical_holdout: false`).
+- **Independent external validation**: **Not performed.** No clinical, diagnostic, or transportability claims are made.
+- **Principal subgroup limitation**: Among `134` positive survey observations in the `In a Relationship` subgroup (`n=1,173`), Random Forest identified `0/134` at the fixed `0.50` threshold across all 3 repeats.

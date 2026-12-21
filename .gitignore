@@ -22,10 +22,10 @@
 
 # Private documentation, audits, acceptance reviews, and historical screenshots
 /docs/
-DESIGN.md
 
 # Internal research integrity verification manifest (local only)
 /data/processed/research_integrity_manifest.json
+/archives/
 
 # Notebook checkpoints
 **/.ipynb_checkpoints/
